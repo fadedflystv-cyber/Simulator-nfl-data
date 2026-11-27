@@ -1,0 +1,7 @@
+{
+  "versionCode": 13,
+  "versionName": "0.7.13-preview",
+  "apkUrl": "/android/SimulatorNFL.apk",
+  "sha256": "182951bd1b60dd33cb32b41f1707b44abbf14e3f77ee20cfbdc8b6f0401ee0e1",
+  "notes": "This update keeps the games current: each new week loads on its own, no reinstall needed."
+}

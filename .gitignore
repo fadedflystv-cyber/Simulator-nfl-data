@@ -1,0 +1,8 @@
+*.keystore
+*.jks
+*.pass
+*.pem
+*.key
+id_*
+github_token*
+signing/
