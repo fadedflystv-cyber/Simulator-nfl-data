@@ -124,24 +124,12 @@
     route();
   });
   renderAds();
-  (function joinBox() {
-    var pw = CFG.paywall || {}, m = pw.priceMonthly, se = pw.priceSeason;
-    if (m) { $("p-month").textContent = "$" + m; $("cmp-price").textContent = "$" + m; }
-    if (se) { $("p-season").textContent = "$" + se; }
-    if (m && se) $("p-value").textContent = "Under $" + Math.max(1, Math.ceil(se / 285)) + " a game on the season plan." + (m < 149.95 / 3 ? " Less than a third of Stokastic's $149.95-a-month NFL Core plan." : "");
-    if (pw.stripePaymentLink) { var b = $("joinbtn"), a = document.createElement("a"); a.className = "cta big"; a.href = pw.stripePaymentLink; a.rel = "noopener"; a.textContent = "Join Simulator NFL"; b.replaceWith(a); }
-  })();
   getJSON("board.json").then(function (b) { return getJSON("sims/" + b.data.version + ".json"); }).then(function (s) {
     S = s;
     $("weekpill").textContent = "Week " + s.week;
     var c = new Date(s.createdCT);
     $("updated").textContent = "Week " + s.week + " · " + s.games.length + " games · updated " + c.toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " CT";
     $("footver").textContent = "Board " + s.version + " · " + s.sims.toLocaleString("en-US") + " simulations per game · stats through " + (s.historyThrough || "last week");
-    var ids = {}, dids = {};
-    s.games.forEach(function (g) { g.players.forEach(function (p) { ids[p.id] = 1; if (isDef(p)) dids[p.id] = 1; }); });
-    $("st-players").textContent = Object.keys(ids).length.toLocaleString("en-US");
-    $("st-def").textContent = Object.keys(dids).length.toLocaleString("en-US");
-    document.querySelector("#strip li b").textContent = s.sims.toLocaleString("en-US");
     renderGames(); route();
   }).catch(function () {
     $("gamelist").innerHTML = '<div class="card">Could not load this week\'s games. Please refresh the page.</div>';
