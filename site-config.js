@@ -7,9 +7,9 @@ window.SIM_SITE_CONFIG = {
   siteUrl: "https://fadedflystv-cyber.github.io/Simulator-nfl-data/",
   paywall: {
     enabled: false,
-    priceText: "$49 / month or $199 / season",  // recommended 2026-11-27 (premium, one tier, no trial); owner to confirm
-    priceMonthly: 49,                    // for the paywall placeholder (disabled)
-    priceSeason: 199,                    // Sept-Feb season pass (285 games incl. playoffs)
+    priceText: "$79 / month or $349 / season",  // owner t250s1031 "Go higher" (2026-11-27 CT); one tier, no trial; paywall still disabled
+    priceMonthly: 79,                    // for the paywall placeholder (disabled)
+    priceSeason: 349,                    // Sept-Feb season pass (285 games incl. playoffs)
     stripePaymentLink: "",               // owner's own Stripe Payment Link goes here (https://buy.stripe.com/...)
     memberLoginUrl: ""                   // later: real member sign-in (see report)
   },
