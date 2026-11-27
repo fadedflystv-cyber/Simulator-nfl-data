@@ -54,6 +54,7 @@ h2{font-size:26px;margin:0 0 6px;letter-spacing:-.3px}
 .track .k{font-weight:700;margin-top:4px}
 .small{color:var(--muted);font-size:14px}
 #trackbody{display:grid;gap:12px}
+#trackbody>p{grid-column:1/-1}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
 summary{cursor:pointer;font-weight:700;min-height:28px}
 details p{color:var(--muted);margin:10px 0 0}
