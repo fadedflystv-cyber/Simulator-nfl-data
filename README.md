@@ -4,6 +4,7 @@ Weekly NFL projection boards for the Simulator NFL app (free public hosting). Th
 
 - `board.json`: current board manifest
 - `boards/<version>/data.json`, `models/<hash>/model.json`: immutable copies
-- The rest is the static site, so GitHub Pages can serve it if turned on.
+- `index.html`, `site.*`, `sims/<version>.json`, `track.json`: the public website (GitHub Pages)
+- `app/`: the interactive web simulator
 
 Updated automatically by the weekly publish. No secrets are stored here.

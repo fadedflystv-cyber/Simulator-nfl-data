@@ -1,33 +1,79 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0e1722">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Simulator NFL">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://site.api.espn.com https://sports.core.api.espn.com https://site.web.api.espn.com https://api.sleeper.app https://github.com https://release-assets.githubusercontent.com https://objects.githubusercontent.com; worker-src 'self' blob:; img-src 'self' data:; manifest-src 'self'">
-  <title>Simulator NFL</title>
-  <link rel="stylesheet" href="style.css?v=0.7.13">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Simulator NFL · Every game simulated 10,000 times</title>
+<meta name="description" content="Clear NFL player projections for every game this week. Passing, rushing, receiving and tackles, each game simulated 10,000 times. Updated weekly.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
+<link rel="canonical" href="https://fadedflystv-cyber.github.io/Simulator-nfl-data/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Simulator NFL">
+<meta property="og:title" content="Simulator NFL · Every game simulated 10,000 times">
+<meta property="og:description" content="Clear player projections for every NFL game this week: passing, rushing, receiving and tackles. Updated weekly.">
+<meta property="og:url" content="https://fadedflystv-cyber.github.io/Simulator-nfl-data/">
+<meta property="og:image" content="https://fadedflystv-cyber.github.io/Simulator-nfl-data/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simulator NFL: every NFL game simulated 10,000 times">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Simulator NFL · Every game simulated 10,000 times">
+<meta name="twitter:description" content="Clear player projections for every NFL game this week. Updated weekly.">
+<meta name="twitter:image" content="https://fadedflystv-cyber.github.io/Simulator-nfl-data/og.png">
+<meta name="twitter:image:alt" content="Simulator NFL: every NFL game simulated 10,000 times">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="site.css?v=1.0.0">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="mark">S</span>
-      <div>Simulator <b>NFL</b><small>YOUR GAME. YOUR PROJECTIONS.</small></div>
-      <span class="preview">PREVIEW</span>
-    </div>
-    <div class="status">Runs in your browser</div>
-  </header>
-  <main id="app"><div class="card">Loading this week’s games…</div></main>
-  <div id="navpad" aria-hidden="true"></div>
-  <div id="toast" role="status"></div>
-  <nav id="nav"></nav>
-  <script src="app.js?v=0.7.13"></script>
-  <script src="sw-register.js"></script>
+<a class="skip" href="#games">Skip to this week's games</a>
+<header class="top">
+  <a class="brand" href="#/" aria-label="Simulator NFL home"><span class="mark" aria-hidden="true">S</span><span>Simulator <b>NFL</b></span></a>
+  <span class="weekpill" id="weekpill">This week</span>
+</header>
+<main id="main">
+  <section class="hero" id="home">
+    <p class="eyebrow">NFL player projections</p>
+    <h1>Every game, simulated <span class="hl">10,000 times.</span></h1>
+    <p class="lede">See what each player is most likely to do this week: passing, rushing, receiving and tackles. No jargon, just the numbers.</p>
+    <a class="cta" href="#games">See this week's games</a>
+    <p class="updated" id="updated"></p>
+  </section>
+  <section id="games" class="section" aria-labelledby="games-h">
+    <h2 id="games-h">This week's games</h2>
+    <p class="hint">Tap a game to see player projections.</p>
+    <div id="gamelist" class="grid"><div class="card loading">Loading this week's games…</div></div>
+  </section>
+  <div class="ad-slot" data-ad="mid" hidden></div>
+  <section id="how" class="section" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="steps">
+      <li><b>Real data in.</b> Each player's role and workload from this season's games, plus the latest injury and quarterback news. Players ruled out are removed.</li>
+      <li><b>10,000 games played out.</b> Our simulator plays out every matchup 10,000 times, tracking pass attempts, carries, targets, yards and tackles for every player.</li>
+      <li><b>The middle result.</b> For each player we show the median: half the simulated games came out higher, half lower. The typical range shows where most results landed.</li>
+    </ol>
+  </section>
+  <section id="track" class="section" aria-labelledby="track-h" hidden>
+    <h2 id="track-h">Track record</h2>
+    <div id="trackbody"></div>
+  </section>
+  <section id="faq" class="section" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <details><summary>What does "median" mean?</summary><p>It's the middle result. If a receiver's median is 60 receiving yards, half of our 10,000 simulated games had him above 60 and half below.</p></details>
+    <details><summary>What is the "typical range"?</summary><p>The middle 60% of simulated results (20th to 80th percentile). A narrow range means the player's role is steady; a wide range means more boom or bust.</p></details>
+    <details><summary>When is it updated?</summary><p>A new week goes up every Tuesday, with injury and quarterback rechecks on Thursday and Saturday.</p></details>
+    <details><summary>What do Questionable and Doubtful mean?</summary><p>Those players are still listed, with a tag, because they might play. Players ruled out or on injured reserve are removed.</p></details>
+  </section>
+</main>
+<section id="gameview" class="gameview" hidden aria-live="polite"></section>
+<footer class="foot">
+  <div class="ad-slot" data-ad="footer" hidden></div>
+  <p class="rg"><b>For entertainment and information only.</b> Projections are estimates, not guarantees. This site does not take bets or give betting advice. If you choose to gamble, you must be of legal age in your state. Gambling problem? Call 1-800-GAMBLER.</p>
+  <p class="small">Not affiliated with or endorsed by the NFL or any team. <a href="app/">Advanced simulator</a> · <a href="android/SimulatorNFL.apk">Android app</a></p>
+  <p class="small" id="footver"></p>
+</footer>
+<script src="site-config.js?v=1.0.0"></script>
+<script src="site.js?v=1.0.0"></script>
 </body>
 </html>

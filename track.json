@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "items": [
+  {
+   "value": "2.9 targets",
+   "label": "Average miss on starting wide receivers’ targets",
+   "detail": "2026 weeks 10–11: 115 player-games across 26 games, comparing our published projection with what actually happened. 25 of 26 games were graded against a board saved before kickoff."
+  }
+ ],
+ "note": "Graded 2026-11-24. We publish the full average, not just the best calls. More stat types will be added as their weekly grades build up."
+}
