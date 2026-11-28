@@ -1,17 +1,19 @@
 /* Simulator NFL public site settings (2026-11-27 CT). Both money features are OFF by default.
-   paywall.enabled: shows the members-only placeholder over game projections. A static site cannot truly
-   lock data (anyone can read the JSON files), so this is a placeholder until real enforcement is set up.
+   paywall.enabled: members-only board. Since 2026-11-27 CT the full board is served only by the paywall Worker;
+   the public files carry a schedule-only teaser. Off switch: bash /workspace/nfl-app/tools/paywall_off.sh
    ads.enabled: shows clearly labeled in-page ad boxes (one between sections, one in the footer).
    Never pop-ups, never full-screen ads. Preview either one with ?preview=paywall or ?preview=ads. */
 window.SIM_SITE_CONFIG = {
   siteUrl: "https://fadedflystv-cyber.github.io/Simulator-nfl-data/",
   paywall: {
-    enabled: false,
+    enabled: true,
     priceText: "$79 / month or $349 / season",  // owner t250s1031 "Go higher" (2026-11-27 CT); one tier, no trial; paywall still disabled
     priceMonthly: 79,                    // for the paywall placeholder (disabled)
     priceSeason: 349,                    // Sept-Feb season pass (285 games incl. playoffs)
-    stripePaymentLink: "",               // owner's own Stripe Payment Link goes here (https://buy.stripe.com/...)
-    memberLoginUrl: ""                   // later: real member sign-in (see report)
+    monthlyLink: "https://buy.stripe.com/dRm5kC5iUgH5aX7grmcbC00",   // Pro Monthly $79 (ToS checkbox required at checkout)
+    seasonLink: "https://buy.stripe.com/4gM6oG9zafD19T38YUcbC01",    // Season Pass $349 one-time, access to 2027-02-15
+    portalUrl: "https://billing.stripe.com/p/login/dRm5kC5iUgH5aX7grmcbC00", // Stripe customer portal: cancel = stop renewal, no refunds
+    workerUrl: "https://simulator-nfl-paywall.simulatornfl.workers.dev"   // live since 2026-11-27 8:30 PM CT (NFL); off switch: tools/paywall_off.sh
   },
   ads: {
     enabled: false,

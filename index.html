@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1220">
 <title>Simulator NFL · Every game simulated 50,000 times</title>
 <meta name="description" content="Clear NFL player projections for every game this week. Passing, rushing, receiving and tackles, each game simulated 50,000 times. Updated weekly.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://simulator-nfl-paywall.simulatornfl.workers.dev; base-uri 'self'; form-action 'none'">
 <link rel="canonical" href="https://fadedflystv-cyber.github.io/Simulator-nfl-data/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Simulator NFL">
@@ -24,7 +24,7 @@
 <meta name="twitter:image:alt" content="Simulator NFL: every NFL game simulated 50,000 times">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="site.css?v=1.0.1">
+<link rel="stylesheet" href="site.css?v=1.1.0">
 </head>
 <body>
 <a class="skip" href="#games">Skip to this week's games</a>
@@ -32,6 +32,7 @@
   <a class="brand" href="#/" aria-label="Simulator NFL home"><span class="mark" aria-hidden="true">S</span><span>Simulator <b>NFL</b></span></a>
   <span class="weekpill" id="weekpill">This week</span>
 </header>
+<div id="memberbar" class="memberbar small" hidden></div>
 <main id="main">
   <section class="hero" id="home">
     <p class="eyebrow">NFL player projections</p>
@@ -74,7 +75,7 @@
   <p class="small">Not affiliated with or endorsed by the NFL or any team.</p>
   <p class="small" id="footver"></p>
 </footer>
-<script src="site-config.js?v=1.0.0"></script>
-<script src="site.js?v=1.0.0"></script>
+<script src="site-config.js?v=1.1.0"></script>
+<script src="site.js?v=1.1.0"></script>
 </body>
 </html>

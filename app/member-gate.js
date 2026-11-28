@@ -1,0 +1,61 @@
+/* Simulator NFL web simulator (/app/) members-only gate. Staged 2026-11-27 CT (NFL). Loaded before app.js.
+   Off unless ../site-config.js has paywall.enabled:true AND a workerUrl. When on, the app's own data.json/model.json
+   requests are served from the Worker (/board?file=data|model) with the member token the main site stored (same origin).
+   Signed out or no active plan: the join box is shown and no projection data loads. All sales final; no refund flow.
+   Skipped inside the old 0.7.x APK (window.Android, bundled assets). The 1.0 thin app has no bridge, so it loads this page and is gated here. */
+(function () {
+  "use strict";
+  var PW = (window.SIM_SITE_CONFIG || {}).paywall || {};
+  if (!PW.enabled || !PW.workerUrl || window.Android) return;
+  var API = String(PW.workerUrl).replace(/\/$/, ""), TK = "simnfl_member_token";
+  var tok = function () { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
+  var realFetch = window.fetch.bind(window);
+  var auth = function () { return { authorization: "Bearer " + tok() }; };
+  var member = !tok() ? Promise.resolve(false) : realFetch(API + "/me", { headers: auth(), cache: "no-store" })
+    .then(function (r) { return r.json(); }).then(function (j) { return !!(j.signedIn && j.entitlement && j.entitlement.active); })
+    .catch(function () { return false; });
+  window.SIM_MEMBER_GATE = { member: member };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var shown = false;
+  function showJoin() {
+    if (shown) return; shown = true;
+    var plan = function (href, name, price) { return href ? '<a class="mg-plan" href="' + esc(href) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
+    var box = document.createElement("div");
+    box.className = "mg-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Members only");
+    box.innerHTML = '<div class="mg-box"><h2>Members only</h2><p>The simulator is part of the membership: full player projections for every game, every week.</p>' +
+      plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl") +
+      '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>' +
+      '<form class="mg-form"><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
+      '<form class="mg-form mg-code"><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
+      '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';
+    (document.body || document.documentElement).appendChild(box);
+    var say = function (t) { box.querySelector(".mg-msg").textContent = t; };
+    box.querySelector(".mg-code").addEventListener("submit", function (e) {
+      e.preventDefault();
+      realFetch(API + "/device-login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: box.querySelector("#mgcode").value }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.token) { try { localStorage.setItem(TK, j.token); } catch (x) {} location.reload(); } else say(j && j.error === "no_active_membership" ? "That account has no active membership." : "That code didn't work. Codes last 10 minutes."); })
+        .catch(function () { say("Please try again in a minute."); });
+    });
+    box.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      realFetch(API + "/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: box.querySelector("#mgemail").value }) })
+        .then(function (r) { return r.json(); }).then(function (j) { box.querySelector(".mg-msg").textContent = j.message || "Please try again in a minute."; })
+        .catch(function () { box.querySelector(".mg-msg").textContent = "Please try again in a minute."; });
+    });
+  }
+  window.fetch = function (input, init) {
+    var u; try { u = new URL(typeof input === "string" ? input : input.url, location.href); } catch (e) { return realFetch(input, init); }
+    var m = u.origin === location.origin && /\/(data|model)\.json$/.exec(u.pathname);
+    var appDir = location.pathname.replace(/[^/]*$/, "");
+    if (!m || u.pathname !== appDir + m[1] + ".json") return realFetch(input, init);
+    return member.then(function (ok) {
+      if (!ok) { showJoin(); throw new Error("members only"); }
+      return realFetch(API + "/board?file=" + m[1], { headers: auth(), cache: "no-store" }).then(function (r) {
+        if (r.status === 401 || r.status === 402) { showJoin(); throw new Error("members only"); }
+        return r;
+      });
+    });
+  };
+  if (!tok()) document.addEventListener("DOMContentLoaded", showJoin);
+})();

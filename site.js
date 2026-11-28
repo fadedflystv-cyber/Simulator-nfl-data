@@ -20,6 +20,41 @@
   var nick = function (t) { return TEAMS[t] ? TEAMS[t][1] : t; };
   var badge = function (t, big) { return '<span class="tb t-' + esc(t) + (big ? " big" : "") + '" aria-hidden="true">' + esc(t) + "</span>"; };
   var S = null, view = { pos: "ALL", team: "BOTH" };
+  /* Members-only gate (staged 2026-11-27 CT, NFL; off unless paywall.enabled). Full projections come from the paywall Worker;
+     the public repo only has the schedule teaser. All sales final: there is no refund flow anywhere on the site. */
+  var PW = CFG.paywall || {}, API = String(PW.workerUrl || "").replace(/\/$/, ""), TK = "simnfl_member_token";
+  var member = { signedIn: false, active: false }, payNote = "";
+  var tok = function () { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
+  var setTok = function (t) { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) {} };
+  function api(path, opt) {
+    opt = opt || {}; var h = { "content-type": "application/json" }; if (tok()) h.authorization = "Bearer " + tok();
+    return fetch(API + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined, credentials: "include", cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function takeSession(j) { if (j && j.token) { setTok(j.token); member = { signedIn: true, active: !!(j.entitlement && j.entitlement.active), email: j.email, ent: j.entitlement }; } return j; }
+  function cleanUrl() { history.replaceState(null, "", location.pathname + location.hash); }
+  function memberStart() {
+    if (!PAYWALL || !API) return Promise.resolve();
+    var q = new URLSearchParams(location.search), first;
+    if (q.get("login")) first = api("/verify?token=" + encodeURIComponent(q.get("login"))).then(takeSession);
+    else if (q.get("session_id")) first = api("/claim", { method: "POST", body: { session_id: q.get("session_id") } }).then(takeSession).then(function (j) {
+      if (!j || !j.token) payNote = "Payment received. We couldn't sign you in automatically: enter your checkout email below for a sign-in link.";
+    }, function () { payNote = "Payment received. Enter your checkout email below for a sign-in link."; });
+    else if (q.get("paid")) payNote = "Payment received. Enter your checkout email below for a sign-in link.";
+    else first = Promise.resolve();
+    return first.then(function () { if (q.get("login") || q.get("session_id") || q.get("paid")) cleanUrl(); return tok() ? api("/me") : { signedIn: false }; })
+      .then(function (m) { if (m.signedIn) member = { signedIn: true, active: !!m.entitlement.active, email: m.email, ent: m.entitlement }; else if (tok()) setTok(""); })
+      .catch(function () {});
+  }
+  function memberBar() {
+    var el = $("memberbar"); if (!el) return;
+    el.hidden = !PAYWALL;
+    if (!PAYWALL) return;
+    if (payNote && !member.signedIn) { el.innerHTML = '<span>' + esc(payNote) + '</span> <button type="button" class="linkbtn" data-act="signin">Sign in</button>'; return; }
+    el.innerHTML = member.signedIn
+      ? '<span>Signed in as ' + esc(member.email) + (member.active ? "" : " · no active plan") + '</span> <a href="' + esc(PW.portalUrl || "#") + '" rel="noopener">Manage subscription</a> <button type="button" class="linkbtn" data-act="code">Sign in another device</button> <button type="button" class="linkbtn" data-act="out">Sign out</button><span id="devcode" class="small"></span>'
+      : '<button type="button" class="linkbtn" data-act="signin">Member sign in</button>';
+  }
 
   function getJSON(path) {
     var bust = (path.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now();
@@ -74,7 +109,7 @@
     var posBtns = POS.map(function (t) { return '<button type="button" class="chip' + (view.pos === t[0] ? " on" : "") + '" data-pos="' + t[0] + '" aria-pressed="' + (view.pos === t[0]) + '">' + t[1] + "</button>"; }).join("");
     var ps = topPlayers(g);
     var body = ps.length ? ps.map(playerCard).join("") : '<div class="card">No projected players in this group.</div>';
-    if (PAYWALL) body = '<div class="locked" aria-hidden="true">' + body + "</div>" + paywallBox();
+    if (PAYWALL && !member.active) body = paywallBox();
     v.innerHTML = '<div class="gv-top"><a class="back" href="#/">← All games</a></div>' +
       '<div class="matchup"><div class="side">' + badge(g.away, 1) + "<b>" + esc(tname(g.away)) + '</b></div><span class="at">@</span><div class="side">' + badge(g.home, 1) + "<b>" + esc(tname(g.home)) + "</b></div></div>" +
       '<p class="when">' + esc(kickoffText(g)) + (started(g) ? " · Kicked off" : "") + "</p>" +
@@ -84,12 +119,27 @@
       '<p class="foot-note">Projections from board ' + esc(S.version) + ". Questionable and Doubtful players are tagged; players ruled out are removed.</p>";
   }
   function paywallBox() {
-    var pw = CFG.paywall || {}, link = pw.stripePaymentLink;
-    return '<div class="paywall" role="region" aria-label="Members only"><span class="ph-label">Placeholder · not active yet</span><h3>Members only</h3><p>Full player projections for every game, every week.</p>' +
-      '<p class="price">' + esc(pw.priceText || "") + "</p>" +
-      (link ? '<a class="cta" href="' + esc(link) + '" rel="noopener">Join now</a>' : '<span class="cta disabled" aria-disabled="true">Join (coming soon)</span>') +
-      (pw.memberLoginUrl ? '<p><a href="' + esc(pw.memberLoginUrl) + '">Already a member? Sign in</a></p>' : "") + "</div>";
+    var mail = member.email ? "?prefilled_email=" + encodeURIComponent(member.email) : "";
+    var plan = function (href, name, price) { return href ? '<a class="cta plan" href="' + esc(href + mail) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
+    return '<div class="card joinbox" role="region" aria-label="Members only"><h3>Members only</h3><p>Full player projections for every game, every week.</p>' +
+      '<div class="plans">' + plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl") + "</div>" +
+      '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>' +
+      (member.signedIn ? "" : '<form class="signin" data-form="login"><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
+      '<form class="signin" data-form="code"><label for="lcode">Or enter a code from your other device</label><div class="row"><input id="lcode" inputmode="text" autocomplete="one-time-code" maxlength="9" required placeholder="ABCD2345"><button class="chip" type="submit">Sign in</button></div></form>') +
+      '<p class="small" id="pwmsg" role="status">' + esc(payNote) + '</p></div>';
   }
+  function say(t) { var m = $("pwmsg") || $("devcode"); if (m) m.textContent = t; }
+  document.addEventListener("submit", function (e) {
+    var f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault();
+    if (f.dataset.form === "login") api("/login", { method: "POST", body: { email: $("lemail").value } }).then(function (j) { say(j.message || "Please try again in a minute."); });
+    if (f.dataset.form === "code") api("/device-login", { method: "POST", body: { code: $("lcode").value } }).then(function (j) { if (takeSession(j).token) location.reload(); else say("That code didn't work. Codes last 10 minutes."); });
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "out") { setTok(""); location.reload(); }
+    if (b.dataset.act === "signin") { location.hash = S && S.games[0] ? "#/game/" + S.games[0].id : "#games"; }
+    if (b.dataset.act === "code") api("/device-code", { method: "POST" }).then(function (j) { say(j.code ? " Code: " + j.code + " (10 minutes)" : " Sign in again first."); });
+  });
   function renderAds() {
     document.querySelectorAll(".ad-slot").forEach(function (el) {
       el.hidden = !ADS;
@@ -124,7 +174,11 @@
     route();
   });
   renderAds();
-  getJSON("board.json").then(function (b) { return getJSON("sims/" + b.data.version + ".json"); }).then(function (s) {
+  memberStart().then(function () { memberBar(); return getJSON("board.json"); }).then(function (b) {
+    var pub = getJSON("sims/" + b.data.version + ".json");
+    if (!(PAYWALL && API && member.active)) return pub;
+    return api("/board").then(function (j) { return j._status === 200 && j.games ? j : pub; });
+  }).then(function (s) {
     S = s;
     $("weekpill").textContent = "Week " + s.week;
     var c = new Date(s.createdCT);

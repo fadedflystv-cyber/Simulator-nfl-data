@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "0.7.13-preview",
+  "versionCode": 14,
+  "versionName": "1.0.0",
   "apkUrl": "/android/SimulatorNFL.apk",
-  "sha256": "182951bd1b60dd33cb32b41f1707b44abbf14e3f77ee20cfbdc8b6f0401ee0e1",
-  "notes": "This update keeps the games current: each new week loads on its own, no reinstall needed."
+  "sha256": "e238a0d3eb0d9c3e180c036c9ca98d1e64a502a6457195719f25fc3d1791532f",
+  "notes": "Simulator NFL 1.0: the app now opens the members' simulator at simulatornfl.pages.dev, so each new week is there without updates. Members sign in with their email link or a code from another device."
 }

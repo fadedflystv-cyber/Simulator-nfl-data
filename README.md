@@ -1,6 +1,6 @@
 # simulator-nfl-data
 
-Weekly NFL projection boards for the Simulator NFL app (free public hosting). The app reads `board.json`, checks each file's SHA-256 and loads the newest week on its own.
+Public files for the Simulator NFL site and app (free hosting). The full weekly projection board is members-only (simulatornfl.pages.dev); when the members-only gate is on, this repo carries only the schedule teaser and the files below that exist.
 
 - `board.json`: current board manifest
 - `boards/<version>/data.json`, `models/<hash>/model.json`: immutable copies

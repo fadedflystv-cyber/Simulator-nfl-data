@@ -143,3 +143,13 @@ details p{color:var(--muted);margin:10px 0 0}
 .legal li{margin:0 0 6px}
 .legal .sales-final{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:18px 18px 6px;margin:24px 0}
 .legal .sales-final h2{margin-top:0}
+/* Members-only gate (staged 2026-11-27 CT, NFL). */
+.memberbar{max-width:var(--max);margin:0 auto;padding:8px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.linkbtn{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;min-height:32px}
+.joinbox{grid-column:1/-1;max-width:520px;margin:0 auto;text-align:center;border:2px solid var(--acc)}
+.joinbox h3{margin:4px 0;font-size:24px}.joinbox p{color:var(--muted);margin:6px 0 12px}
+.plans{display:grid;gap:10px;margin:8px 0}
+.cta.plan{display:flex;justify-content:space-between;align-items:center;gap:8px}.cta.plan span{font-weight:600}
+.joinbox .final{font-size:14px}.joinbox .final b{color:var(--text)}
+.signin{margin:12px 0 0;text-align:left}.signin label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.signin .row{gap:8px}.signin input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:0 12px;font:inherit}

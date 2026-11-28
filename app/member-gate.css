@@ -1,0 +1,9 @@
+/* /app/ members-only box (staged 2026-11-27 CT, NFL). Matches the site's dark style. */
+.mg-wrap{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(11,18,32,.96);overflow:auto}
+.mg-box{max-width:460px;width:100%;background:#131d30;border:2px solid #3ee08f;border-radius:18px;padding:22px;color:#eef3fa;text-align:center;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.mg-box h2{margin:4px 0 6px}.mg-box p{color:#a9b8cc;margin:6px 0 12px}.mg-box a{color:#3ee08f}
+.mg-plan{display:flex;justify-content:space-between;gap:8px;background:#3ee08f;color:#05220f!important;text-decoration:none;font-weight:800;padding:14px 18px;border-radius:12px;margin:8px 0}
+.mg-final{font-size:14px}.mg-final b{color:#eef3fa}
+.mg-form{text-align:left;margin-top:12px}.mg-form label{display:block;font-size:14px;color:#a9b8cc;margin-bottom:6px}
+.mg-form div{display:flex;gap:8px}.mg-form input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid #26344f;background:#18243b;color:#eef3fa;padding:0 12px;font:inherit}
+.mg-form button{min-height:44px;border-radius:999px;border:1px solid #26344f;background:#18243b;color:#eef3fa;font:inherit;font-weight:700;padding:0 16px}

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.simulator.nfl.preview",
+      "sha256_cert_fingerprints": [
+        "BF:C3:8A:02:1F:9E:AF:31:F0:3E:9D:D1:66:33:CA:6D:F5:6A:0B:9A:80:20:F4:81:17:5A:23:99:A7:39:2C:DD"
+      ]
+    }
+  }
+]
