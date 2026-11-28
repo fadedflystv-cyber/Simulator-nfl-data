@@ -4,7 +4,7 @@
    ads.enabled: shows clearly labeled in-page ad boxes (one between sections, one in the footer).
    Never pop-ups, never full-screen ads. Preview either one with ?preview=paywall or ?preview=ads. */
 window.SIM_SITE_CONFIG = {
-  siteUrl: "https://fadedflystv-cyber.github.io/Simulator-nfl-data/",
+  siteUrl: "https://simulatornfl.pages.dev/",
   paywall: {
     enabled: true,
     priceText: "$79 / month or $349 / season",  // owner t250s1031 "Go higher" (2026-11-27 CT); one tier, no trial; paywall still disabled
