@@ -7,3 +7,6 @@
 .mg-form{text-align:left;margin-top:12px}.mg-form label{display:block;font-size:14px;color:#a9b8cc;margin-bottom:6px}
 .mg-form div{display:flex;gap:8px}.mg-form input{flex:1;min-width:0;min-height:44px;border-radius:10px;border:1px solid #26344f;background:#18243b;color:#eef3fa;padding:0 12px;font:inherit}
 .mg-form button{min-height:44px;border-radius:999px;border:1px solid #26344f;background:#18243b;color:#eef3fa;font:inherit;font-weight:700;padding:0 16px}
+/* 2026-11-27 CT NFL: signed out, only the join box shows (no app error text behind it); visible inline message */
+html.mg-locked body>*:not(.mg-wrap){display:none!important}html.mg-locked .mg-wrap{background:#0b1220}html.mg-locked,html.mg-locked body{background:#0b1220}
+.mg-msg{min-height:1.5em}.mg-msg.mg-warn{color:#ffd166;font-weight:700}

@@ -19,19 +19,21 @@
   var shown = false;
   function showJoin() {
     if (shown) return; shown = true;
+    document.documentElement.classList.add("mg-locked");
     var plan = function (href, name, price) { return href ? '<a class="mg-plan" href="' + esc(href) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
     var box = document.createElement("div");
     box.className = "mg-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Members only");
     box.innerHTML = '<div class="mg-box"><h2>Members only</h2><p>The simulator is part of the membership: full player projections for every game, every week.</p>' +
       plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl") +
       '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>' +
-      '<form class="mg-form"><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
-      '<form class="mg-form mg-code"><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
+      '<form class="mg-form" novalidate><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
+      '<form class="mg-form mg-code" novalidate><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
       '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';
     (document.body || document.documentElement).appendChild(box);
-    var say = function (t) { box.querySelector(".mg-msg").textContent = t; };
+    var say = function (t, warn) { var m = box.querySelector(".mg-msg"); m.textContent = t; m.classList.toggle("mg-warn", !!warn); };
     box.querySelector(".mg-code").addEventListener("submit", function (e) {
       e.preventDefault();
+      if (!box.querySelector("#mgcode").value.trim()) { say("Please enter the code from your other device.", true); box.querySelector("#mgcode").focus(); return; }
       realFetch(API + "/device-login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: box.querySelector("#mgcode").value }) })
         .then(function (r) { return r.json(); })
         .then(function (j) { if (j && j.token) { try { localStorage.setItem(TK, j.token); } catch (x) {} location.reload(); } else say(j && j.error === "no_active_membership" ? "That account has no active membership." : "That code didn't work. Codes last 10 minutes."); })
@@ -39,9 +41,11 @@
     });
     box.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      realFetch(API + "/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: box.querySelector("#mgemail").value }) })
-        .then(function (r) { return r.json(); }).then(function (j) { box.querySelector(".mg-msg").textContent = j.message || "Please try again in a minute."; })
-        .catch(function () { box.querySelector(".mg-msg").textContent = "Please try again in a minute."; });
+      var em = box.querySelector("#mgemail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { say(em ? "Please enter a valid email address." : "Please enter your email address.", true); box.querySelector("#mgemail").focus(); return; }
+      realFetch(API + "/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: em }) })
+        .then(function (r) { return r.json(); }).then(function (j) { say(j.message || "Please try again in a minute."); })
+        .catch(function () { say("Please try again in a minute."); });
     });
   }
   window.fetch = function (input, init) {

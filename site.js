@@ -124,14 +124,17 @@
     return '<div class="card joinbox" role="region" aria-label="Members only"><h3>Members only</h3><p>Full player projections for every game, every week.</p>' +
       '<div class="plans">' + plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl") + "</div>" +
       '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>' +
-      (member.signedIn ? "" : '<form class="signin" data-form="login"><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
-      '<form class="signin" data-form="code"><label for="lcode">Or enter a code from your other device</label><div class="row"><input id="lcode" inputmode="text" autocomplete="one-time-code" maxlength="9" required placeholder="ABCD2345"><button class="chip" type="submit">Sign in</button></div></form>') +
+      (member.signedIn ? "" : '<form class="signin" data-form="login" novalidate><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
+      '<form class="signin" data-form="code" novalidate><label for="lcode">Or enter a code from your other device</label><div class="row"><input id="lcode" inputmode="text" autocomplete="one-time-code" maxlength="9" required placeholder="ABCD2345"><button class="chip" type="submit">Sign in</button></div></form>') +
       '<p class="small" id="pwmsg" role="status">' + esc(payNote) + '</p></div>';
   }
-  function say(t) { var m = $("pwmsg") || $("devcode"); if (m) m.textContent = t; }
+  function say(t, warn) { var m = $("pwmsg") || $("devcode"); if (m) { m.textContent = t; m.classList.toggle("warn", !!warn); } }
   document.addEventListener("submit", function (e) {
     var f = e.target.closest("[data-form]"); if (!f) return; e.preventDefault();
-    if (f.dataset.form === "login") api("/login", { method: "POST", body: { email: $("lemail").value } }).then(function (j) { say(j.message || "Please try again in a minute."); });
+    var EM = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (f.dataset.form === "login" && !EM.test($("lemail").value.trim())) { say($("lemail").value.trim() ? "Please enter a valid email address." : "Please enter your email address.", true); $("lemail").focus(); return; }
+    if (f.dataset.form === "code" && !$("lcode").value.trim()) { say("Please enter the code from your other device.", true); $("lcode").focus(); return; }
+    if (f.dataset.form === "login") api("/login", { method: "POST", body: { email: $("lemail").value.trim() } }).then(function (j) { say(j.message || "Please try again in a minute."); });
     if (f.dataset.form === "code") api("/device-login", { method: "POST", body: { code: $("lcode").value } }).then(function (j) { if (takeSession(j).token) location.reload(); else say("That code didn't work. Codes last 10 minutes."); });
   });
   document.addEventListener("click", function (e) {
