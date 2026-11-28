@@ -24,13 +24,13 @@
 <meta name="twitter:image:alt" content="Simulator NFL: every NFL game simulated 50,000 times">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="site.css?v=1.1.1">
+<link rel="stylesheet" href="site.css?v=1.2.0">
 </head>
 <body>
 <a class="skip" href="#games">Skip to this week's games</a>
 <header class="top">
   <a class="brand" href="#/" aria-label="Simulator NFL home"><span class="mark" aria-hidden="true">S</span><span>Simulator <b>NFL</b></span></a>
-  <span class="weekpill" id="weekpill">This week</span>
+  <div class="hdr-actions"><button type="button" class="linkbtn" data-act="signin" id="hdrsignin" hidden>Sign in</button><span class="weekpill" id="weekpill">This week</span></div>
 </header>
 <div id="memberbar" class="memberbar small" hidden></div>
 <main id="main">
@@ -45,6 +45,7 @@
     <h2 id="games-h">This week's games</h2>
     <p class="hint">Tap a game to see player projections.</p>
     <div id="gamelist" class="grid"><div class="card loading">Loading this week's games…</div></div>
+    <noscript><div class="card">Simulator NFL needs JavaScript to show this week's games. Please turn it on and reload.</div></noscript>
   </section>
   <div class="ad-slot" data-ad="mid" hidden></div>
   <section id="how" class="section" aria-labelledby="how-h">
@@ -70,12 +71,12 @@
 <section id="gameview" class="gameview" hidden aria-live="polite"></section>
 <footer class="foot">
   <div class="ad-slot" data-ad="footer" hidden></div>
-  <p class="foot-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></p>
+  <p class="foot-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:shutdownnfl@mail.grokbot.com">Contact</a></p>
   <p class="rg"><b>For entertainment and information only.</b> Projections are estimates, not guarantees. This site does not take bets or give betting advice. If you choose to gamble, you must be 21 or older, or the legal age where you live, whichever is higher. Gambling problem? Call 1-800-GAMBLER.</p>
   <p class="small">Not affiliated with or endorsed by the NFL or any team.</p>
   <p class="small" id="footver"></p>
 </footer>
 <script src="site-config.js?v=1.1.0"></script>
-<script src="site.js?v=1.1.1"></script>
+<script src="site.js?v=1.2.0"></script>
 </body>
 </html>

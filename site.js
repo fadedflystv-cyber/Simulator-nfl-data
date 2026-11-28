@@ -36,24 +36,25 @@
   function memberStart() {
     if (!PAYWALL || !API) return Promise.resolve();
     var q = new URLSearchParams(location.search), first;
-    if (q.get("login")) first = api("/verify?token=" + encodeURIComponent(q.get("login"))).then(takeSession);
+    if (q.get("login")) first = api("/verify?token=" + encodeURIComponent(q.get("login"))).then(takeSession).then(function (j) {
+      if (!j || !j.token) payNote = "That sign-in link has expired or was already used. Enter your email below for a new one.";
+    }, function () { payNote = "We couldn't check that sign-in link. Please try again."; });
     else if (q.get("session_id")) first = api("/claim", { method: "POST", body: { session_id: q.get("session_id") } }).then(takeSession).then(function (j) {
       if (!j || !j.token) payNote = "Payment received. We couldn't sign you in automatically: enter your checkout email below for a sign-in link.";
     }, function () { payNote = "Payment received. Enter your checkout email below for a sign-in link."; });
-    else if (q.get("paid")) payNote = "Payment received. Enter your checkout email below for a sign-in link.";
-    else first = Promise.resolve();
+    else { if (q.get("paid")) payNote = "Payment received. Enter your checkout email below for a sign-in link."; first = Promise.resolve(); }
     return first.then(function () { if (q.get("login") || q.get("session_id") || q.get("paid")) cleanUrl(); return tok() ? api("/me") : { signedIn: false }; })
       .then(function (m) { if (m.signedIn) member = { signedIn: true, active: !!m.entitlement.active, email: m.email, ent: m.entitlement }; else if (tok()) setTok(""); })
       .catch(function () {});
   }
   function memberBar() {
-    var el = $("memberbar"); if (!el) return;
-    el.hidden = !PAYWALL;
-    if (!PAYWALL) return;
-    if (payNote && !member.signedIn) { el.innerHTML = '<span>' + esc(payNote) + '</span> <button type="button" class="linkbtn" data-act="signin">Sign in</button>'; return; }
-    el.innerHTML = member.signedIn
-      ? '<span>Signed in as ' + esc(member.email) + (member.active ? "" : " · no active plan") + '</span> <a href="' + esc(PW.portalUrl || "#") + '" rel="noopener">Manage subscription</a> <button type="button" class="linkbtn" data-act="code">Sign in another device</button> <button type="button" class="linkbtn" data-act="out">Sign out</button><span id="devcode" class="small"></span>'
-      : '<button type="button" class="linkbtn" data-act="signin">Member sign in</button>';
+    var el = $("memberbar"), hb = $("hdrsignin"); if (!el) return;
+    var plain = !member.signedIn && !payNote;
+    if (hb) hb.hidden = !(PAYWALL && plain);
+    el.hidden = !PAYWALL || plain;
+    if (el.hidden) return;
+    if (payNote && !member.signedIn) { el.innerHTML = '<span role="status">' + esc(payNote) + '</span> <button type="button" class="linkbtn" data-act="signin">Sign in</button>'; return; }
+    el.innerHTML = '<span>Signed in as ' + esc(member.email) + (member.active ? "" : " · no active plan") + '</span> <a href="' + esc(PW.portalUrl || "#") + '" rel="noopener">Manage subscription</a> <button type="button" class="linkbtn" data-act="code">Sign in another device</button> <button type="button" class="linkbtn" data-act="out">Sign out</button><span id="devcode" class="small" role="status"></span>';
   }
 
   function getJSON(path) {
@@ -109,12 +110,13 @@
     var posBtns = POS.map(function (t) { return '<button type="button" class="chip' + (view.pos === t[0] ? " on" : "") + '" data-pos="' + t[0] + '" aria-pressed="' + (view.pos === t[0]) + '">' + t[1] + "</button>"; }).join("");
     var ps = topPlayers(g);
     var body = ps.length ? ps.map(playerCard).join("") : '<div class="card">No projected players in this group.</div>';
-    if (PAYWALL && !member.active) body = paywallBox();
+    var locked = PAYWALL && !member.active;
+    if (locked) body = paywallBox();
     v.innerHTML = '<div class="gv-top"><a class="back" href="#/">← All games</a></div>' +
       '<div class="matchup"><div class="side">' + badge(g.away, 1) + "<b>" + esc(tname(g.away)) + '</b></div><span class="at">@</span><div class="side">' + badge(g.home, 1) + "<b>" + esc(tname(g.home)) + "</b></div></div>" +
       '<p class="when">' + esc(kickoffText(g)) + (started(g) ? " · Kicked off" : "") + "</p>" +
       '<p class="explain"><b>How to read this:</b> the big number is the median of ' + S.sims.toLocaleString("en-US") + ' simulated games, the middle result. "Typical" is where most simulations landed.</p>' +
-      '<div class="chips" role="group" aria-label="Team">' + teamBtns + '</div><div class="chips" role="group" aria-label="Position">' + posBtns + "</div>" +
+      (locked ? "" : '<div class="chips" role="group" aria-label="Team">' + teamBtns + '</div><div class="chips" role="group" aria-label="Position">' + posBtns + "</div>") +
       '<div class="plist">' + body + "</div>" +
       '<p class="foot-note">Projections from board ' + esc(S.version) + ". Questionable and Doubtful players are tagged; players ruled out are removed.</p>";
   }
