@@ -17,6 +17,8 @@
   window.SIM_MEMBER_GATE = { member: member };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var shown = false;
+  // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off Season Pass is live (server clock + owner off switch).
+  var salePromise = realFetch(API + "/sale", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.active && j.percent && j.salePrice && j.code ? j : null; }).catch(function () { return null; });
   function showJoin() {
     if (shown) return; shown = true;
     document.documentElement.classList.add("mg-locked");
@@ -30,6 +32,11 @@
       '<form class="mg-form mg-code" novalidate><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
       '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';
     (document.body || document.documentElement).appendChild(box);
+    salePromise.then(function (sale) { // swap in the Cyber Monday Season Pass when the Worker says it is live
+      var a = sale && PW.seasonLink && box.querySelector('a.mg-plan[href^="' + PW.seasonLink + '"]'); if (!a) return;
+      a.setAttribute("href", PW.seasonLink + "?prefilled_promo_code=" + encodeURIComponent(sale.code));
+      a.innerHTML = "<b>Season Pass · " + esc(sale.percent) + "% OFF (Cyber Monday)</b><span>$" + esc(sale.salePrice) + " (was $" + esc(sale.regularPrice) + ")</span>";
+    });
     var say = function (t, warn) { var m = box.querySelector(".mg-msg"); m.textContent = t; m.classList.toggle("mg-warn", !!warn); };
     box.querySelector(".mg-code").addEventListener("submit", function (e) {
       e.preventDefault();
