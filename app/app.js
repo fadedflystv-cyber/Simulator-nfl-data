@@ -579,7 +579,10 @@ const posChips = [{ id: "QB", label: "QB" }, { id: "RB", label: "RB" }, { id: "W
 const statOrder = { QB: ["pass_yds", "completions", "pass_att"], RB: ["rush_yds", "rush_att", "rec_yds", "rush_rec_yds", "receptions", "targets"], WR: ["rec_yds", "receptions", "targets", "rush_yds", "rush_att", "rush_rec_yds"], TE: ["rec_yds", "receptions", "targets", "rush_yds", "rush_att"], DEF: ["combined_tackles", "solo_tackles", "assist_tackles"] };
 const primaryStat = { QB: "pass_yds", RB: "rush_yds", WR: "rec_yds", TE: "rec_yds", DEF: "combined_tackles" };
 const isDefense = (r) => /^(DEF|DL|LB|DB|S|CB|DT|DE|ILB|OLB|NT|FS|SS|SAF)$/.test(r.pos) || /tackle/i.test(r.stat || "");
+/* 2026-11-28 CT NFL (owner t336u): targets are not receptions; targets rows are hidden, receptions show. Off switch: SHOW_TARGETS=true. */
+const SHOW_TARGETS = false;
 function rowsFor(pos, rows) {
+  if (!SHOW_TARGETS) rows = rows.filter((r) => r.stat !== "targets");
   return pos === "DEF" ? rows.filter(isDefense) : rows.filter((r) => r.pos === pos);
 }
 function defaultPos(rows) {
