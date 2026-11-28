@@ -1,6 +1,6 @@
 /* Offline fallback only (2026-11-26 CT, NFL). Network first for everything on this site so a newly published
    week always shows; the cache is used only when the network is unavailable. board.json and /android/ are never cached; nfl-board-remote (a newer board fetched from GitHub) is kept. */
-const CACHE='simulator-nfl-web-0.7.13-w12-11271610-gated';
+const CACHE='simulator-nfl-web-0.7.12-w12-11280949-gated';
 const PRECACHE=['./','./index.html','./style.css','./app.js','./sim-worker.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./favicon.png','./sw-register.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(c=>Promise.all(PRECACHE.map(u=>fetch(u,{cache:'no-store'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()));
