@@ -129,3 +129,17 @@ details p{color:var(--muted);margin:10px 0 0}
 .t-TB{background:#D50A0A}
 .t-TEN{background:#0C2340}
 .t-WAS{background:#5A1414}
+
+/* Legal pages and footer links (2026-11-27 CT, NFL Terms and Privacy). */
+.foot-links{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px}
+.foot-links a{color:var(--muted);font-size:14px;font-weight:700;text-decoration:none}
+.foot-links a:hover,.foot-links a:focus-visible{color:var(--acc)}
+.legal{padding:28px 0 40px;max-width:720px}
+.legal h1{font-size:clamp(28px,7vw,44px);margin-bottom:8px}
+.legal .meta{margin:0 0 22px}
+.legal h2{font-size:20px;margin:28px 0 8px}
+.legal p,.legal ul{color:var(--muted);margin:0 0 12px}
+.legal b{color:var(--text)}
+.legal li{margin:0 0 6px}
+.legal .sales-final{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:18px 18px 6px;margin:24px 0}
+.legal .sales-final h2{margin-top:0}
