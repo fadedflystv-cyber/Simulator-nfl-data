@@ -1,4 +1,4 @@
-/* Simulator NFL public site (2026-11-27 CT). Reads board.json -> sims/<version>.json (precomputed with the app's
+/* Simulator NFL public site (2026-11-27 CT; landing rebuilt around finished-game proof 2026-11-28 CT, NFL; rollback: backups/20261128_1615_CT_NFL_site_redo_proof/rollback.sh). Reads board.json -> sims/<version>.json (precomputed with the app's
    own simulator, 50,000 sims per game by default) and track.json (real grades only). No odds, no payouts, no probabilities. */
 (function () {
   "use strict";
@@ -103,7 +103,7 @@
       return sep + '<a class="card game" href="#/game/' + esc(g.id) + '" aria-label="' + esc(tname(g.away) + " at " + tname(g.home) + ", " + kickoffText(g)) + '">' +
         '<div class="row teams"><div class="side">' + badge(g.away) + '<span class="nm">' + esc(nick(g.away)) + '</span></div><span class="at">@</span><div class="side r"><span class="nm">' + esc(nick(g.home)) + "</span>" + badge(g.home) + "</div></div>" +
         '<div class="row meta"><span>' + esc(kickoffText(g)) + "</span>" + st + "</div>" +
-        '<div class="row go">See player projections <span aria-hidden="true">→</span></div></a>';
+        '<div class="row go">' + (PAYWALL && !member.active ? 'Members only · unlock every player' : 'See player projections') + ' <span aria-hidden="true">→</span></div></a>';
     }).join("");
   }
   function statCell(k, v, big) {
@@ -136,7 +136,7 @@
     var ps = topPlayers(g);
     var body = ps.length ? ps.map(playerCard).join("") : '<div class="card">No projected players in this group.</div>';
     var locked = PAYWALL && !member.active;
-    if (locked) body = paywallBox();
+    if (locked) { var js = $("joinslot"); if (js) js.innerHTML = ""; body = paywallBox(); }  /* one sign-in form in the DOM at a time */
     v.innerHTML = '<div class="gv-top"><a class="back" href="#/">← All games</a></div>' +
       '<div class="matchup"><div class="side">' + badge(g.away, 1) + "<b>" + esc(tname(g.away)) + '</b></div><span class="at">@</span><div class="side">' + badge(g.home, 1) + "<b>" + esc(tname(g.home)) + "</b></div></div>" +
       '<p class="when">' + esc(kickoffText(g)) + (started(g) ? " · Kicked off" : "") + "</p>" +
@@ -145,10 +145,10 @@
       '<div class="plist">' + body + "</div>" +
       '<p class="foot-note">Projections from board ' + esc(S.version) + ". Questionable and Doubtful players are tagged; players ruled out are removed.</p>";
   }
-  function paywallBox() {
+  function paywallBox(title, sub) {
     var mail = member.email ? "?prefilled_email=" + encodeURIComponent(member.email) : "";
     var plan = function (href, name, price) { return href ? '<a class="cta plan" href="' + esc(href + mail) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
-    return '<div class="card joinbox" role="region" aria-label="Members only"><h3>Members only</h3><p>Full player projections for every game, every week.</p>' +
+    return '<div class="card joinbox" role="region" aria-label="Members only"><h3>' + esc(title || "Members only") + '</h3><p>' + esc(sub || "Full player projections for every game, every week.") + '</p>' +
       '<div class="plans">' + plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + (SALE && PW.seasonLink && saleLeft() ? '<a class="cta plan sale" href="' + esc(saleHref(member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "")) + '" rel="noopener"><b>Season Pass · ' + esc(SALE.percent) + '% OFF</b><span><s>$' + esc(SALE.regularPrice) + "</s> $" + esc(SALE.salePrice) + " through the Super Bowl</span></a>" : plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl")) + "</div>" +
       '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>' +
       (member.signedIn ? "" : '<form class="signin" data-form="login" novalidate><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
@@ -167,7 +167,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "out") { setTok(""); location.reload(); }
-    if (b.dataset.act === "signin") { location.hash = S && S.games[0] ? "#/game/" + S.games[0].id : "#games"; }
+    if (b.dataset.act === "signin") { if (location.hash !== "#join") location.hash = "#join"; var jn = $("join"); if (jn && jn.scrollIntoView) jn.scrollIntoView(); }
     if (b.dataset.act === "code") api("/device-code", { method: "POST" }).then(function (j) { say(j.code ? " Code: " + j.code + " (10 minutes)" : " Sign in again first."); });
   });
   function renderAds() {
@@ -178,7 +178,7 @@
     });
   }
   function renderTrack(t) {
-    if (!t || !t.items || !t.items.length) return;
+    if (!t || !t.items || !t.items.length || !$("trackbody")) return;  /* 2026-11-28 CT NFL: track section removed from the landing */
     $("trackbody").innerHTML = t.items.map(function (it) {
       return '<div class="card track"><div class="big">' + esc(it.value) + '</div><div class="k">' + esc(it.label) + '</div><p class="small">' + esc(it.detail) + "</p></div>";
     }).join("") + '<p class="small">' + esc(t.note || "") + "</p>";
@@ -188,8 +188,30 @@
     var m = /^#\/game\/(.+)$/.exec(location.hash);
     var inGame = !!(m && S);
     $("main").hidden = inGame; $("gameview").hidden = !inGame;
-    if (inGame) { renderGame(decodeURIComponent(m[1])); window.scrollTo(0, 0); }
+    if (inGame) { renderGame(decodeURIComponent(m[1])); window.scrollTo(0, 0); } else { $("gameview").innerHTML = ""; renderJoin(); }
   }
+  /* 2026-11-28 CT NFL: the home page's single join box (plans + sign-in for visitors, quick links for members). */
+  function renderJoin() {
+    var el = $("joinslot"); if (!el) return;
+    if (!PAYWALL) { el.innerHTML = '<div class="card joinbox" role="region" aria-label="This week"><h3>This week\'s board is open</h3><p>Tap any game to see every player\'s projections.</p><a class="cta" href="#games">See this week\'s games</a></div>'; return; }
+    if (member.active) {
+      el.innerHTML = '<div class="card joinbox" role="region" aria-label="Your membership"><h3>You\'re a member</h3><p>Every player\'s projections for this week are unlocked.</p><div class="member-in">' +
+        '<a class="cta" href="#games">Open this week\'s board</a><a class="cta ghost" href="app/">Run the interactive simulator</a></div>' +
+        '<p class="small"><a href="' + esc(PW.portalUrl || "#") + '" rel="noopener">Manage subscription</a></p></div>';
+    } else if (!el.querySelector(".plans") || el.dataset.sale !== String(!!SALE) || el.dataset.signed !== String(member.signedIn)) {
+      el.innerHTML = paywallBox("Join Simulator NFL", "Unlock every player's projections for every game, every week."); el.dataset.sale = String(!!SALE); el.dataset.signed = String(member.signedIn);
+    }
+    var gh = $("games-hint"); if (gh) gh.textContent = member.active ? "Tap a game to see every player's projections." : "Projections for these games are locked to members. Tap a game to unlock it.";
+  }
+  /* 2026-11-28 CT NFL: full-size viewer for the finished-game proof cards (links still open the PNG without JavaScript). */
+  (function lightbox() {
+    var dlg = $("lightbox"), links = [].slice.call(document.querySelectorAll("[data-lb-i]")), cur = 0;
+    if (!dlg || !links.length || typeof dlg.showModal !== "function") return;
+    function show(i) { cur = (i + links.length) % links.length; var a = links[cur]; $("lbimg").src = a.getAttribute("href"); $("lbimg").alt = (a.querySelector("img") || {}).alt || ""; $("lbcap").textContent = a.dataset.cap || ""; }
+    links.forEach(function (a, i) { a.addEventListener("click", function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); show(i); dlg.showModal(); }); });
+    dlg.addEventListener("click", function (e) { var b = e.target.closest("[data-lb]"); if (e.target === dlg) { dlg.close(); return; } if (!b) return; if (b.dataset.lb === "close") dlg.close(); else show(cur + (b.dataset.lb === "next" ? 1 : -1)); });
+    dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+  })();
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-pos],[data-team]");
     if (!b || !S) return;
@@ -200,11 +222,11 @@
   });
   window.addEventListener("hashchange", function () {
     if (/^#\/game\//.test(location.hash)) { view = { pos: "ALL", team: "BOTH" }; }
-    if (location.hash === "#games" || location.hash === "#how" || location.hash === "#track" || location.hash === "#faq") { $("main").hidden = false; $("gameview").hidden = true; return; }
+    if (/^#(games|how|track|faq|proof|join|follow|home)$/.test(location.hash)) { $("main").hidden = false; $("gameview").hidden = true; $("gameview").innerHTML = ""; renderJoin(); return; }
     route();
   });
   renderAds();
-  Promise.all([memberStart(), saleLoad()]).then(function () { memberBar(); renderSale(); return getJSON("board.json"); }).then(function (b) {
+  Promise.all([memberStart(), saleLoad()]).then(function () { memberBar(); renderSale(); renderJoin(); return getJSON("board.json"); }).then(function (b) {
     var pub = getJSON("sims/" + b.data.version + ".json");
     if (!(PAYWALL && API && member.active)) return pub;
     return api("/board").then(function (j) { return j._status === 200 && j.games ? j : pub; });

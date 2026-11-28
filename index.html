@@ -4,80 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>Simulator NFL · Every game simulated 50,000 times</title>
-<meta name="description" content="Clear NFL player projections for every game this week. Passing, rushing, receiving and tackles, each game simulated 50,000 times. Updated weekly.">
+<title>Simulator NFL · Called it. Locked before kickoff.</title>
+<meta name="description" content="A proprietary NFL simulator that locks a projection for every player before kickoff. See finished-game calls next to the final box score, then unlock every player for this week's games.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net https://simulator-nfl-paywall.simulatornfl.workers.dev; base-uri 'self'; form-action 'none'">
 <link rel="canonical" href="https://simulatornfl.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Simulator NFL">
-<meta property="og:title" content="Simulator NFL · Every game simulated 50,000 times">
-<meta property="og:description" content="Clear player projections for every NFL game this week: passing, rushing, receiving and tackles. Updated weekly.">
+<meta property="og:title" content="Simulator NFL · Called it. Locked before kickoff.">
+<meta property="og:description" content="Finished-game calls next to the final box score. Members get every player, every game: passing, rushing, receiving and tackles.">
 <meta property="og:url" content="https://simulatornfl.pages.dev/">
 <meta property="og:image" content="https://simulatornfl.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Simulator NFL: every NFL game simulated 50,000 times">
+<meta property="og:image:alt" content="Simulator NFL: called it, locked before kickoff">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Simulator NFL · Every game simulated 50,000 times">
-<meta name="twitter:description" content="Clear player projections for every NFL game this week. Updated weekly.">
+<meta name="twitter:site" content="@SimulatorNFL">
+<meta name="twitter:title" content="Simulator NFL · Called it. Locked before kickoff.">
+<meta name="twitter:description" content="Finished-game calls next to the final box score. Members get every player, every game.">
 <meta name="twitter:image" content="https://simulatornfl.pages.dev/og.png">
-<meta name="twitter:image:alt" content="Simulator NFL: every NFL game simulated 50,000 times">
+<meta name="twitter:image:alt" content="Simulator NFL: called it, locked before kickoff">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="site.css?v=1.3.0">
+<link rel="stylesheet" href="site.css?v=2.0.0">
 </head>
 <body>
-<a class="skip" href="#games">Skip to this week's games</a>
+<a class="skip" href="#proof">Skip to the proof</a>
 <header class="top">
   <a class="brand" href="#/" aria-label="Simulator NFL home"><span class="mark" aria-hidden="true">S</span><span>Simulator <b>NFL</b></span></a>
-  <div class="hdr-actions"><button type="button" class="linkbtn" data-act="signin" id="hdrsignin" hidden>Sign in</button><span class="weekpill" id="weekpill">This week</span></div>
+  <div class="hdr-actions"><a class="xlink" href="https://x.com/SimulatorNFL" rel="noopener" aria-label="Follow @SimulatorNFL on X">Follow on X</a><button type="button" class="linkbtn" data-act="signin" id="hdrsignin" hidden>Sign in</button><span class="weekpill" id="weekpill">This week</span></div>
 </header>
 <div id="salebanner" class="salebanner" role="region" aria-label="Cyber Monday sale" hidden></div>
 <div id="memberbar" class="memberbar small" hidden></div>
 <main id="main">
   <section class="hero" id="home">
-    <p class="eyebrow">NFL player projections</p>
-    <h1>Every game, simulated <span class="hl">50,000 times.</span></h1>
-    <p class="lede">See what each player is most likely to do this week: passing, rushing, receiving and tackles. No jargon, just the numbers.</p>
-    <a class="cta" href="#games">See this week's games</a>
-    <p class="updated" id="updated"></p>
+    <p class="eyebrow">Proprietary NFL simulator</p>
+    <h1>We called it. <span class="hl">Before kickoff.</span></h1>
+    <p class="lede">Simulator NFL plays out every game thousands of times and locks a projection for every player before kickoff. Here is how recent calls held up against the final box score.</p>
+    <div class="hero-ctas"><a class="cta" href="#join">Unlock every player</a><a class="cta ghost" href="#proof">See the proof</a></div>
+    <ul class="proofline" aria-label="About the proof">
+      <li><b>7</b> finished games</li>
+      <li><b>82</b> player calls</li>
+      <li>Locked before kickoff</li>
+      <li>Checked against the box score</li>
+    </ul>
   </section>
+
+  <section id="proof" class="section" aria-labelledby="proof-h">
+    <div class="sec-head"><p class="eyebrow">The proof</p><h2 id="proof-h">Called it: projection vs. final box score</h2>
+    <p class="hint">Each card is one finished game. Tap a card to see it full size.</p></div>
+<!--PROOF:START-->
+<ul class="proofgrid" id="proofgrid">
+  <li class="pcard"><a class="pimg" href="proof/w12-den-pit.png" data-lb-i="0" data-cap="Week 12 · Broncos @ Steelers · Final PIT 27, DEN 5"><img src="proof/w12-den-pit-720.webp" width="720" height="900" alt="Called-it card, Week 12 Broncos @ Steelers, final PIT 27, DEN 5: 11 player projections locked before kickoff next to the final box score" decoding="async"><span class="pmore">See all 11 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 12 · Final</span><b>Broncos @ Steelers</b><span class="pfinal">PIT 27, DEN 5</span><span class="pstats">11 calls · completions, carries, receptions, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w12-kc-buf.png" data-lb-i="1" data-cap="Week 12 · Chiefs @ Bills · Final BUF 13, KC 10"><img src="proof/w12-kc-buf-720.webp" width="720" height="900" alt="Called-it card, Week 12 Chiefs @ Bills, final BUF 13, KC 10: 12 player projections locked before kickoff next to the final box score" decoding="async"><span class="pmore">See all 12 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 12 · Final</span><b>Chiefs @ Bills</b><span class="pfinal">BUF 13, KC 10</span><span class="pstats">12 calls · receptions, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w12-chi-det.png" data-lb-i="2" data-cap="Week 12 · Bears @ Lions · Final CHI 39, DET 35"><img src="proof/w12-chi-det-720.webp" width="720" height="900" alt="Called-it card, Week 12 Bears @ Lions, final CHI 39, DET 35: 14 player projections locked before kickoff next to the final box score" loading="lazy" decoding="async"><span class="pmore">See all 14 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 12 · Final</span><b>Bears @ Lions</b><span class="pfinal">CHI 39, DET 35</span><span class="pstats">14 calls · completions, pass attempts, carries, receptions, receiving yards, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w12-gb-la.png" data-lb-i="3" data-cap="Week 12 · Packers @ Rams · Final LA 26, GB 13"><img src="proof/w12-gb-la-720.webp" width="720" height="900" alt="Called-it card, Week 12 Packers @ Rams, final LA 26, GB 13: 11 player projections locked before kickoff next to the final box score" loading="lazy" decoding="async"><span class="pmore">See all 11 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 12 · Final</span><b>Packers @ Rams</b><span class="pfinal">LA 26, GB 13</span><span class="pstats">11 calls · carries, receptions, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w12-phi-dal.png" data-lb-i="4" data-cap="Week 12 · Eagles @ Cowboys · Final PHI 39, DAL 38"><img src="proof/w12-phi-dal-720.webp" width="720" height="900" alt="Called-it card, Week 12 Eagles @ Cowboys, final PHI 39, DAL 38: 10 player projections locked before kickoff next to the final box score" loading="lazy" decoding="async"><span class="pmore">See all 10 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 12 · Final</span><b>Eagles @ Cowboys</b><span class="pfinal">PHI 39, DAL 38</span><span class="pstats">10 calls · receptions, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w10-sea-lv.png" data-lb-i="5" data-cap="Week 10 · Seahawks @ Raiders · Final SEA 21, LV 13"><img src="proof/w10-sea-lv-720.webp" width="720" height="900" alt="Called-it card, Week 10 Seahawks @ Raiders, final SEA 21, LV 13: 14 player projections locked before kickoff next to the final box score" loading="lazy" decoding="async"><span class="pmore">See all 14 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 10 · Final</span><b>Seahawks @ Raiders</b><span class="pfinal">SEA 21, LV 13</span><span class="pstats">14 calls · rushing yards, carries, receptions, tackles</span></div></li>
+  <li class="pcard"><a class="pimg" href="proof/w10-pit-cin.png" data-lb-i="6" data-cap="Week 10 · Steelers @ Bengals · Final CIN 38, PIT 18"><img src="proof/w10-pit-cin-720.webp" width="720" height="900" alt="Called-it card, Week 10 Steelers @ Bengals, final CIN 38, PIT 18: 10 player projections locked before kickoff next to the final box score" loading="lazy" decoding="async"><span class="pmore">See all 10 calls</span></a>
+    <div class="pcap"><span class="pwk">Week 10 · Final</span><b>Steelers @ Bengals</b><span class="pfinal">CIN 38, PIT 18</span><span class="pstats">10 calls · rushing yards, carries, receptions, tackles</span></div></li>
+  <li class="pcard pnext"><a href="#join"><span class="pwk">This week</span><b>The next calls are locked before kickoff.</b><span>Members see every player's projections for every game, before it starts.</span><span class="cta">Unlock every player</span></a></li>
+</ul>
+<!--PROOF:END-->
+    <p class="small proof-note">Selected calls from finished games, shown as proof. Not every projection and not an average. Each card shows the median of 10,000 simulated games, locked before kickoff, next to the final ESPN box score. Past results do not guarantee future ones.</p>
+  </section>
+
+  <section id="join" class="section join" aria-labelledby="join-h">
+    <div class="join-grid">
+      <div class="join-copy">
+        <p class="eyebrow">Members</p>
+        <h2 id="join-h">Every player. Every game. Every week.</h2>
+        <p class="hint">The full projection board is for members only. Here is what you get:</p>
+        <ul class="gets">
+          <li><b>Every player in every game:</b> quarterbacks, running backs, receivers, tight ends and defenders.</li>
+          <li><b>Passing:</b> yards, completions and attempts. <b>Rushing:</b> yards and carries. <b>Receiving:</b> receptions and yards. <b>Defense:</b> tackles.</li>
+          <li><b>The median and the typical range</b> for every stat, so you see the likely result and how wide it can swing.</li>
+          <li><b>50,000 simulations per game</b> on this week's board, rechecked for injury and quarterback news.</li>
+          <li><b>A new board every Tuesday,</b> with rechecks on Thursday and Saturday.</li>
+          <li><b>The interactive simulator:</b> pick the starting quarterbacks and run any matchup yourself, right in your browser.</li>
+        </ul>
+      </div>
+      <div id="joinslot" class="join-slot">
+        <div class="card joinbox" role="region" aria-label="Members only"><h3>Join Simulator NFL</h3><p>Plans and sign-in load in a moment.</p><p class="final"><b>All sales final. No refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
   <section id="games" class="section" aria-labelledby="games-h">
-    <h2 id="games-h">This week's games</h2>
-    <p class="hint">Tap a game to see player projections.</p>
+    <div class="sec-head"><p class="eyebrow" id="games-eyebrow">This week</p><h2 id="games-h">This week's games</h2>
+    <p class="hint" id="games-hint">Projections for these games are locked to members. Tap a game to unlock it.</p><p class="updated" id="updated"></p></div>
     <div id="gamelist" class="grid"><div class="card loading">Loading this week's games…</div></div>
     <noscript><div class="card">Simulator NFL needs JavaScript to show this week's games. Please turn it on and reload.</div></noscript>
   </section>
-  <div class="ad-slot" data-ad="mid" hidden></div>
+
   <section id="how" class="section" aria-labelledby="how-h">
-    <h2 id="how-h">How it works</h2>
+    <div class="sec-head"><p class="eyebrow">The simulator</p><h2 id="how-h">How it works</h2></div>
     <ol class="steps">
       <li><b>Real data in.</b> Each player's role and workload from this season's games, plus the latest injury and quarterback news. Players ruled out are removed.</li>
-      <li><b>50,000 games played out.</b> Our simulator plays out every matchup 50,000 times, tracking pass attempts, carries, receptions, yards and tackles for every player.</li>
+      <li><b>Thousands of games played out.</b> This week's member board plays out every matchup 50,000 times, tracking pass attempts, carries, receptions, yards and tackles for every player. The finished-game cards above came from 10,000-sim runs locked before kickoff.</li>
       <li><b>The middle result.</b> For each player we show the median: half the simulated games came out higher, half lower. The typical range shows where most results landed.</li>
     </ol>
   </section>
-  <section id="track" class="section" aria-labelledby="track-h" hidden>
-    <h2 id="track-h">Track record</h2>
-    <div id="trackbody"></div>
-  </section>
+
   <section id="faq" class="section" aria-labelledby="faq-h">
-    <h2 id="faq-h">Questions</h2>
-    <details><summary>What does "median" mean?</summary><p>It's the middle result. If a receiver's median is 60 receiving yards, half of our 50,000 simulated games had him above 60 and half below.</p></details>
+    <div class="sec-head"><h2 id="faq-h">Questions</h2></div>
+    <details><summary>Are the proof cards every projection?</summary><p>No. They are selected calls from finished games, shown to give you a feel for the product. Members see every player's projection for every game, before kickoff.</p></details>
+    <details><summary>What does "median" mean?</summary><p>It's the middle result. If a receiver's median is 60 receiving yards, half of the simulated games had him above 60 and half below.</p></details>
     <details><summary>What is the "typical range"?</summary><p>The middle 60% of simulated results (20th to 80th percentile). A narrow range means the player's role is steady; a wide range means more boom or bust.</p></details>
     <details><summary>When is it updated?</summary><p>A new week goes up every Tuesday, with injury and quarterback rechecks on Thursday and Saturday.</p></details>
     <details><summary>What do Questionable and Doubtful mean?</summary><p>Those players are still listed, with a tag, because they might play. Players ruled out or on injured reserve are removed.</p></details>
+    <details><summary>Can I get a refund?</summary><p>No. All sales are final. Monthly renews until you cancel, and canceling keeps your access to the end of the paid period. See the <a href="terms.html">Terms</a>.</p></details>
+  </section>
+
+  <section id="follow" class="section" aria-labelledby="follow-h">
+    <div class="card followband">
+      <div><h2 id="follow-h">Follow <span class="hl">@SimulatorNFL</span> on X</h2>
+      <p>Called-it cards after every game, plus injury news and who's active. Free.</p></div>
+      <a class="cta xcta" href="https://x.com/SimulatorNFL" rel="noopener">Follow @SimulatorNFL</a>
+    </div>
   </section>
 </main>
 <section id="gameview" class="gameview" hidden aria-live="polite"></section>
+<dialog id="lightbox" class="lightbox" aria-label="Called-it card, full size">
+  <div class="lb-bar"><button type="button" class="chip" data-lb="prev" aria-label="Previous card">←</button><span id="lbcap" class="lb-cap"></span><button type="button" class="chip" data-lb="next" aria-label="Next card">→</button><button type="button" class="chip" data-lb="close" aria-label="Close">Close</button></div>
+  <img id="lbimg" alt="" src="data:,">
+</dialog>
 <footer class="foot">
-  <div class="ad-slot" data-ad="footer" hidden></div>
-  <p class="foot-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:shutdownnfl@mail.grokbot.com">Email</a><a href="https://x.com/SimulatorNFL" rel="noopener">X</a></p>
+  <p class="foot-links"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:shutdownnfl@mail.grokbot.com">Email</a><a href="https://x.com/SimulatorNFL" rel="noopener">X @SimulatorNFL</a></p>
   <p class="rg"><b>For entertainment and information only.</b> Projections are estimates, not guarantees. This site does not take bets or give betting advice. If you choose to gamble, you must be 21 or older, or the legal age where you live, whichever is higher. Gambling problem? Call 1-800-GAMBLER.</p>
-  <p class="small">Not affiliated with or endorsed by the NFL or any team.</p>
+  <p class="small"><b>21+ | Not affiliated with the NFL</b> or any team.</p>
   <p class="small" id="footver"></p>
 </footer>
 <script src="site-config.js?v=1.1.0"></script>
-<script src="site.js?v=1.3.0"></script>
+<script src="site.js?v=2.0.0"></script>
 </body>
 </html>
