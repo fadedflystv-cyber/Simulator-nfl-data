@@ -29,7 +29,7 @@
   var PW = CFG.paywall || {}, API = String(PW.workerUrl || "").replace(/\/$/, ""), TK = "simnfl_member_token";
   var member = { signedIn: false, active: false }, payNote = "";
   /* Cyber Monday 2026 (NFL, added 2026-11-28 CT). Status comes from the paywall Worker /sale (server clock, owner off switch); if it is unreachable or off, nothing shows.
-     40% off the Season Pass only. All sales final. The promo code is applied through the Stripe link (prefilled_promo_code). */
+     40% off the Season Pass, and 40% off the first month of Pro Monthly (then $79/month). All sales final. The promo code is applied through the Stripe link (prefilled_promo_code). */
   var SALE = null, saleSkew = 0, saleTimer = 0;
   /* Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the Cyber Monday price UI
      ($349 struck, $209.40, "40% off, Cyber Monday" badge) without arming the live sale. Never on the public host. */
@@ -41,7 +41,7 @@
   }
   function salePreviewData() {
     var end = new Date(Date.now() + 3 * 3600e3).toISOString();
-    return { active: true, name: "Cyber Monday", plan: "season", percent: 40, code: "CYBER40", regularPrice: "349", salePrice: "209.40", now: new Date().toISOString(), startsAt: "2026-11-30T06:00:00.000Z", endsAt: end };
+    return { active: true, name: "Cyber Monday", plan: "both", percent: 40, code: "CYBER40", regularPrice: "349", salePrice: "209.40", monthlyRegularPrice: "79", monthlySalePrice: "47.40", now: new Date().toISOString(), startsAt: "2026-11-30T06:00:00.000Z", endsAt: end };
   }
   function saleLoad() {
     if (salePreviewOn() && PW.seasonLink) { SALE = salePreviewData(); saleSkew = 0; return Promise.resolve(); }
@@ -50,15 +50,23 @@
       if (j && j.active && j.percent && j.salePrice && j.code) { SALE = j; saleSkew = Date.parse(j.now) - Date.now(); } else SALE = null;
     }).catch(function () { SALE = null; });
   }
-  function saleHref(extra) { return PW.seasonLink + "?prefilled_promo_code=" + encodeURIComponent(SALE.code) + (extra || ""); }
+  function saleHref(which, extra) {
+    var base = which === "monthly" ? PW.monthlyLink : PW.seasonLink;
+    return base + "?prefilled_promo_code=" + encodeURIComponent(SALE.code) + (extra || "");
+  }
   function saleLeft() { var ms = Date.parse(SALE.endsAt) - (Date.now() + saleSkew); if (ms <= 0) return ""; var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000); return "Ends in " + h + "h " + (m < 10 ? "0" : "") + m + "m " + (s < 10 ? "0" : "") + s + "s"; }
   function renderSale() {
     var el = $("salebanner"); clearInterval(saleTimer);
     if (!el) return;
     if (!SALE || !PW.seasonLink || member.active || !saleLeft()) { el.hidden = true; return; }
     var mail = member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "";
-    el.innerHTML = '<div class="sb-in"><span class="sb-pct">40% off, Cyber Monday</span><span class="sb-txt"><b>Season Pass</b> <s>$' + esc(SALE.regularPrice) + "</s> <b>$" + esc(SALE.salePrice) + '</b> through the Super Bowl. <span id="sbleft" class="sb-left">' + esc(saleLeft()) + ' (11:59 PM CT tonight)</span></span>' +
-      '<a class="cta sb-cta" href="' + esc(saleHref(mail)) + '" rel="noopener">Get the deal</a></div><p class="sb-fine">Discount applied for you at checkout. Season Pass only. All sales final.</p>';
+    var monthlyBit = (SALE.monthlySalePrice && PW.monthlyLink)
+      ? ' <span class="sb-split">·</span> <b>Pro Monthly</b> <s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> first month, then $" + esc(PW.priceMonthly || 79) + "/month"
+      : "";
+    el.innerHTML = '<div class="sb-in"><span class="sb-pct">40% off, Cyber Monday</span><span class="sb-txt"><b>Season Pass</b> <s>$' + esc(SALE.regularPrice) + "</s> <b>$" + esc(SALE.salePrice) + '</b> through the Super Bowl' + monthlyBit + '. <span id="sbleft" class="sb-left">' + esc(saleLeft()) + ' (11:59 PM CT tonight)</span></span>' +
+      '<a class="cta sb-cta" href="' + esc(saleHref("season", mail)) + '" rel="noopener">Season Pass</a>' +
+      (PW.monthlyLink ? '<a class="cta sb-cta ghost" href="' + esc(saleHref("monthly", mail)) + '" rel="noopener">Pro Monthly</a>' : "") +
+      '</div><p class="sb-fine">Discount applied for you at checkout. 40% off the Season Pass, and 40% off your first month of Pro Monthly, then $79/month. All sales final.</p>';
     el.hidden = false;
     saleTimer = setInterval(function () { var t = saleLeft(), l = $("sbleft"); if (!t) { el.hidden = true; clearInterval(saleTimer); if (S) route(); return; } if (l) l.textContent = t + " (11:59 PM CT tonight)"; }, 1000);
   }
@@ -159,10 +167,17 @@
       '<p class="foot-note">Projections from board ' + esc(S.version) + ". Questionable and Doubtful players are tagged; players ruled out are removed.</p>";
   }
   function paywallBox(title, sub) {
-    var mail = member.email ? "?prefilled_email=" + encodeURIComponent(member.email) : "";
-    var plan = function (href, name, price) { return href ? '<a class="cta plan" href="' + esc(href + mail) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
+    var mailQ = member.email ? "?prefilled_email=" + encodeURIComponent(member.email) : "";
+    var mailAmp = member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "";
+    var plan = function (href, name, price) { return href ? '<a class="cta plan" href="' + esc(href + mailQ) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
+    var monthlyPlan = (SALE && PW.monthlyLink && SALE.monthlySalePrice && saleLeft())
+      ? '<a class="cta plan sale" href="' + esc(saleHref("monthly", mailAmp)) + '" rel="noopener"><b>Pro Monthly</b> <span class="sb-pct">40% off first month</span><span><s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || 79) + "/month</span></a>"
+      : plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month");
+    var seasonPlan = (SALE && PW.seasonLink && saleLeft())
+      ? '<a class="cta plan sale" href="' + esc(saleHref("season", mailAmp)) + '" rel="noopener"><b>Season Pass</b> <span class="sb-pct">40% off, Cyber Monday</span><span><s>$' + esc(SALE.regularPrice) + "</s> <b>$" + esc(SALE.salePrice) + "</b> through the Super Bowl</span></a>"
+      : plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl");
     return '<div class="card joinbox" role="region" aria-label="Members only"><h3>' + esc(title || "Members only") + '</h3><p>' + esc(sub || "Full player projections for every game, every week.") + '</p>' +
-      '<div class="plans">' + plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + (SALE && PW.seasonLink && saleLeft() ? '<a class="cta plan sale" href="' + esc(saleHref(member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "")) + '" rel="noopener"><b>Season Pass</b> <span class="sb-pct">40% off, Cyber Monday</span><span><s>$' + esc(SALE.regularPrice) + "</s> <b>$" + esc(SALE.salePrice) + "</b> through the Super Bowl</span></a>" : plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl")) + "</div>" +
+      '<div class="plans">' + monthlyPlan + seasonPlan + "</div>" +
       '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>' +
       (member.signedIn ? "" : '<form class="signin" data-form="login" novalidate><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
       '<form class="signin" data-form="code" novalidate><label for="lcode">Or enter a code from your other device</label><div class="row"><input id="lcode" inputmode="text" autocomplete="one-time-code" maxlength="9" required placeholder="ABCD2345"><button class="chip" type="submit">Sign in</button></div></form>') +

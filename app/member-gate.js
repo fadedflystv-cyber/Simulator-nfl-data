@@ -17,7 +17,7 @@
   window.SIM_MEMBER_GATE = { member: member };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var shown = false;
-  // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off Season Pass is live (server clock + owner off switch).
+  // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off Season Pass and first-month Pro Monthly is live (server clock + owner off switch).
   // Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the sale price UI without arming the live sale.
   function salePreviewOn() {
     try {
@@ -26,7 +26,7 @@
     } catch (e) { return false; }
   }
   var salePromise = salePreviewOn()
-    ? Promise.resolve({ active: true, name: "Cyber Monday", plan: "season", percent: 40, code: "CYBER40", regularPrice: "349", salePrice: "209.40", now: new Date().toISOString(), startsAt: "2026-11-30T06:00:00.000Z", endsAt: new Date(Date.now() + 3 * 3600e3).toISOString() })
+    ? Promise.resolve({ active: true, name: "Cyber Monday", plan: "both", percent: 40, code: "CYBER40", regularPrice: "349", salePrice: "209.40", monthlyRegularPrice: "79", monthlySalePrice: "47.40", now: new Date().toISOString(), startsAt: "2026-11-30T06:00:00.000Z", endsAt: new Date(Date.now() + 3 * 3600e3).toISOString() })
     : realFetch(API + "/sale", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.active && j.percent && j.salePrice && j.code ? j : null; }).catch(function () { return null; });
   function showJoin() {
     if (shown) return; shown = true;
@@ -41,11 +41,21 @@
       '<form class="mg-form mg-code" novalidate><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
       '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';
     (document.body || document.documentElement).appendChild(box);
-    salePromise.then(function (sale) { // swap in the Cyber Monday Season Pass when the Worker says it is live
-      var a = sale && PW.seasonLink && box.querySelector('a.mg-plan[href^="' + PW.seasonLink + '"]'); if (!a) return;
-      a.setAttribute("href", PW.seasonLink + "?prefilled_promo_code=" + encodeURIComponent(sale.code));
-      a.className = "mg-plan sale";
-      a.innerHTML = "<b>Season Pass</b> <span class=\"mg-badge\">40% off, Cyber Monday</span><span><s>$" + esc(sale.regularPrice) + "</s> <b>$" + esc(sale.salePrice) + "</b> through the Super Bowl</span>";
+    salePromise.then(function (sale) { // swap in Cyber Monday prices when the Worker says the sale is live (t365u: Season Pass + first month of Pro Monthly)
+      if (!sale) return;
+      var code = encodeURIComponent(sale.code);
+      var season = PW.seasonLink && box.querySelector('a.mg-plan[href^="' + PW.seasonLink + '"]');
+      if (season) {
+        season.setAttribute("href", PW.seasonLink + "?prefilled_promo_code=" + code);
+        season.className = "mg-plan sale";
+        season.innerHTML = "<b>Season Pass</b> <span class=\"mg-badge\">40% off, Cyber Monday</span><span><s>$" + esc(sale.regularPrice) + "</s> <b>$" + esc(sale.salePrice) + "</b> through the Super Bowl</span>";
+      }
+      var monthly = PW.monthlyLink && sale.monthlySalePrice && box.querySelector('a.mg-plan[href^="' + PW.monthlyLink + '"]');
+      if (monthly) {
+        monthly.setAttribute("href", PW.monthlyLink + "?prefilled_promo_code=" + code);
+        monthly.className = "mg-plan sale";
+        monthly.innerHTML = "<b>Pro Monthly</b> <span class=\"mg-badge\">40% off first month</span><span><s>$" + esc(sale.monthlyRegularPrice) + "</s> <b>$" + esc(sale.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || 79) + "/month</span>";
+      }
     });
     var say = function (t, warn) { var m = box.querySelector(".mg-msg"); m.textContent = t; m.classList.toggle("mg-warn", !!warn); };
     box.querySelector(".mg-code").addEventListener("submit", function (e) {
