@@ -10,3 +10,9 @@
 /* 2026-11-27 CT NFL: signed out, only the join box shows (no app error text behind it); visible inline message */
 html.mg-locked body>*:not(.mg-wrap){display:none!important}html.mg-locked .mg-wrap{background:#0b1220}html.mg-locked,html.mg-locked body{background:#0b1220}
 .mg-msg{min-height:1.5em}.mg-msg.mg-warn{color:#ffd166;font-weight:700}
+
+/* 2026-11-28 ~10:30 PM CT (NFL, t364u): sale Season Pass shows $349 struck through, $209.40, and a 40% off badge. */
+.mg-plan.sale{flex-wrap:wrap;align-items:center;gap:8px;border:2px solid #ffd166}
+.mg-plan .mg-badge{background:#05220f;color:#3ee08f;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;letter-spacing:.3px}
+.mg-plan s{opacity:.7;font-weight:700}
+.mg-plan.sale span:last-child{flex-basis:100%;text-align:left}

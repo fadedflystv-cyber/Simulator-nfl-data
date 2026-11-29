@@ -18,7 +18,16 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var shown = false;
   // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off Season Pass is live (server clock + owner off switch).
-  var salePromise = realFetch(API + "/sale", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.active && j.percent && j.salePrice && j.code ? j : null; }).catch(function () { return null; });
+  // Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the sale price UI without arming the live sale.
+  function salePreviewOn() {
+    try {
+      var h = location.hostname;
+      return /(?:^|[?&])sale_preview=1(?:&|$)/.test(location.search) && (h === "localhost" || h === "127.0.0.1");
+    } catch (e) { return false; }
+  }
+  var salePromise = salePreviewOn()
+    ? Promise.resolve({ active: true, name: "Cyber Monday", plan: "season", percent: 40, code: "CYBER40", regularPrice: "349", salePrice: "209.40", now: new Date().toISOString(), startsAt: "2026-11-30T06:00:00.000Z", endsAt: new Date(Date.now() + 3 * 3600e3).toISOString() })
+    : realFetch(API + "/sale", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.active && j.percent && j.salePrice && j.code ? j : null; }).catch(function () { return null; });
   function showJoin() {
     if (shown) return; shown = true;
     document.documentElement.classList.add("mg-locked");
@@ -35,7 +44,8 @@
     salePromise.then(function (sale) { // swap in the Cyber Monday Season Pass when the Worker says it is live
       var a = sale && PW.seasonLink && box.querySelector('a.mg-plan[href^="' + PW.seasonLink + '"]'); if (!a) return;
       a.setAttribute("href", PW.seasonLink + "?prefilled_promo_code=" + encodeURIComponent(sale.code));
-      a.innerHTML = "<b>Season Pass · " + esc(sale.percent) + "% OFF (Cyber Monday)</b><span>$" + esc(sale.salePrice) + " (was $" + esc(sale.regularPrice) + ")</span>";
+      a.className = "mg-plan sale";
+      a.innerHTML = "<b>Season Pass</b> <span class=\"mg-badge\">40% off, Cyber Monday</span><span><s>$" + esc(sale.regularPrice) + "</s> <b>$" + esc(sale.salePrice) + "</b> through the Super Bowl</span>";
     });
     var say = function (t, warn) { var m = box.querySelector(".mg-msg"); m.textContent = t; m.classList.toggle("mg-warn", !!warn); };
     box.querySelector(".mg-code").addEventListener("submit", function (e) {

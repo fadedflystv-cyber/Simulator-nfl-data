@@ -181,10 +181,10 @@ details p{color:var(--muted);margin:10px 0 0}
 .salebanner{background:linear-gradient(90deg,#0f3d2a,#14532d);border-bottom:2px solid var(--acc);padding:10px 16px}
 .salebanner .sb-in{max-width:var(--max);margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .sb-pct{background:var(--acc);color:var(--acc-ink);font-weight:900;padding:6px 12px;border-radius:999px;letter-spacing:.5px}
-.sb-txt{flex:1;min-width:220px;font-size:16px}.sb-txt s{opacity:.8}.sb-left{display:block;color:var(--q);font-weight:700;font-size:14px}
+.sb-txt{flex:1;min-width:220px;font-size:16px}.sb-txt s,.cta.plan.sale s{opacity:.85;color:#c5d0de;text-decoration:line-through;text-decoration-thickness:2px}.sb-left{display:block;color:var(--q);font-weight:700;font-size:14px}
 .sb-cta{padding:10px 18px;min-height:44px}
 .sb-fine{max-width:var(--max);margin:4px auto 0;font-size:12px;color:var(--muted)}
-.cta.plan.sale{border:2px solid var(--q)}.cta.plan.sale s{opacity:.7}
+.cta.plan.sale{border:2px solid var(--q);flex-wrap:wrap;align-items:center;gap:8px}.cta.plan.sale .sb-pct{background:#05220f;color:#3ee08f;font-size:13px;padding:4px 10px}
 
 /* 2026-11-28 CT NFL: landing rebuilt around finished-game proof (called-it cards), one join box, follow on X. */
 .hero{padding:40px 0 18px}
