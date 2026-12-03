@@ -1,19 +1,19 @@
 {
  "schema": 1,
  "season": 2026,
- "week": 12,
- "createdCT": "2026-11-28T11:48:47.500805-06:00",
- "firstKickoff": "2026-11-29T12:00:00-06:00",
- "lastKickoff": "2026-11-30T19:15:00-06:00",
- "games": 11,
+ "week": 13,
+ "createdCT": "2026-12-03T15:25:24.542715-06:00",
+ "firstKickoff": "2026-12-03T19:15:00-06:00",
+ "lastKickoff": "2026-12-07T19:15:00-06:00",
+ "games": 14,
  "data": {
-  "url": "boards/2026-W12-snapshot-1128b/data.json",
-  "sha256": "fc8f7f53c791038271313a08d376fd29de16fbe7050047e06d6a4fa4aa1aeb54",
-  "version": "2026-W12-snapshot-1128b"
+  "url": "boards/2026-W13-snapshot-1203/data.json",
+  "sha256": "8f190a16913435193a40b69de9505c6f8c4cbb5f030f2a25f4e8b57a804b6086",
+  "version": "2026-W13-snapshot-1203"
  },
  "model": {
-  "url": "models/b8a13e762659d31e/model.json",
-  "sha256": "b8a13e762659d31ea8a281338d29ddfdf0b44aa916f96c36e37bff5d537620e1",
+  "url": "models/8019d5ba0418d438/model.json",
+  "sha256": "8019d5ba0418d43859e84223728e0bd550fc5b1ef63ab11157f8f87a8d202054",
   "version": "preview-core-1"
  }
 }

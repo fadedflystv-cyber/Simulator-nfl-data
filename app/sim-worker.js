@@ -55,6 +55,11 @@ function simulate(input, progress = () => {
     let k = pl.length;
     return { team, si, t, pl, k, defs, pa: new Float32Array(n), ra: new Float32Array(n), draws: pl.map(() => stats.reduce((a, s) => (a[s] = new Float32Array(n), a), {})) };
   });
+  const envTdOff = typeof process !== "undefined" && process.env && process.env.NFL_SIM_TD_OUTPUT === "0";
+  const tdOn = !envTdOff && (input.tdOutput === true || model.tdOutput === true);
+  if (tdOn) {
+    for (const T of teams) T.tex = new Uint8Array(n * T.k);
+  }
   function shares(T, key) {
     let { pl, k } = T, conc = model.concentration[key === "targets" ? "tgt_sh" : "car_sh"];
     let base = pl.map((p) => Math.max(1e-4, p[key]) / (1 - 0.5 * (model.exitRates[p.pos] || 0.06)));
@@ -63,6 +68,7 @@ function simulate(input, progress = () => {
     let alpha = base.concat(Math.max(1 - base.reduce((a, b) => a + b, 0), 0.03)), sh = alpha.map((x) => gamma(Math.max(1e-5, x * conc))), sum = sh.reduce((a, b) => a + b, 0);
     sh = sh.map((x) => x / sum);
     let exited = pl.map((p) => out.includes(p.id) || rand() < (model.exitRates[p.pos] || 0.06));
+    T._lastExited = exited;
     let freed = pl.map((p, i) => {
       let f = out.includes(p.id) ? 0 : exited[i] ? rand() : 1, z = sh[i] * (1 - f);
       sh[i] *= f;
@@ -133,6 +139,10 @@ function simulate(input, progress = () => {
           d.pass_yds[sim] = yp;
         }
       }
+      if (tdOn) {
+        const ex = T._lastExited || [];
+        for (let i = 0; i < k; i++) T.tex[sim * k + i] = ex[i] ? 1 : 0;
+      }
     }
     if (sim % 1e3 === 0) progress(Math.round(sim / n * 100));
   }
@@ -175,6 +185,115 @@ function simulate(input, progress = () => {
       defDraws.push({ p, comb, solo, ast });
     }
   }
+  const TD_STATS = ["rec_td", "rush_td", "anytime_td"];
+  const tdDraws = [];
+  if (tdOn) {
+    let pickTd = function(P) {
+      let r = tdRand();
+      for (let i = 0; i < P.length; i++) {
+        r -= P[i];
+        if (r <= 0) return i;
+      }
+      return P.length - 1;
+    }, clip0 = function(x, hi) {
+      x = Math.round(Number(x) || 0);
+      if (!(x > 0)) return 0;
+      if (hi != null && x > hi) return hi;
+      return x;
+    };
+    const tdRand = rngFor((input.seed || 1110187) ^ 1413762901);
+    const tw = model.tdWeights || {};
+    const wRec = Array.isArray(tw.rec) ? tw.rec : [1, 0, 0];
+    const wRush = Array.isArray(tw.rush) ? tw.rush : [1, 0, 0];
+    const tdRes = model.tdResiduals || [];
+    for (const T of teams) {
+      const { pl, k, t, si, draws, tex } = T;
+      const recTd = pl.map(() => new Float32Array(n));
+      const rushTd = pl.map(() => new Float32Array(n));
+      const anyTd = pl.map(() => new Float32Array(n));
+      const hasPts = t.mu && Number.isFinite(Number(t.mu.pts));
+      const hasTdMu = t.mu && Number.isFinite(Number(t.mu.pass_td)) && Number.isFinite(Number(t.mu.rush_td));
+      if (!hasTdMu || !tdRes.length) {
+        tdDraws.push({ pl, recTd, rushTd, anyTd });
+        continue;
+      }
+      for (let sim = 0; sim < n; sim++) {
+        const tr = tdRes[Math.floor(tdRand() * tdRes.length)];
+        const off = si * 2;
+        let pt = clip0(Number(t.mu.pass_td) + Number(tr[off] || 0), hasPts && tr.length >= 6 ? null : 8);
+        let rt = clip0(Number(t.mu.rush_td) + Number(tr[off + 1] || 0), hasPts && tr.length >= 6 ? null : 8);
+        if (hasPts && tr.length >= 6) {
+          let pts = Math.round(Number(t.mu.pts) + Number(tr[4 + si] || 0));
+          if (!(pts > 0)) pts = 0;
+          if (pts === 1) pts = 0;
+          const cap = Math.floor(pts / 6);
+          let over = Math.max(pt + rt - cap, 0);
+          const den = Math.max(pt + rt, 1);
+          const cutP = Math.min(pt, Math.ceil(over * pt / den));
+          pt -= cutP;
+          over -= cutP;
+          rt = Math.max(0, rt - over);
+        }
+        const tg = draws.map((d) => d.targets[sim]);
+        const rec = draws.map((d) => d.receptions[sim]);
+        const ca = draws.map((d) => d.rush_att[sim]);
+        const tgSum = tg.reduce((a, b) => a + b, 0) || 1;
+        const caSum = ca.reduce((a, b) => a + b, 0) || 1;
+        const wr = new Array(k);
+        let wrS = 0;
+        for (let i = 0; i < k; i++) {
+          const p = pl[i];
+          let w = wRec[0] * (tg[i] / tgSum) + wRec[1] * (Number(p.rz_tgt_sh_ewm10) || 0) + wRec[2] * (Number(p.rec_td_sh_ewm10) || 0);
+          if (!(rec[i] > 0)) w = 0;
+          else if (tex[sim * k + i] && tdRand() >= 0.5) w = 0;
+          if (!(w > 0)) w = 0;
+          wr[i] = w;
+          wrS += w;
+        }
+        let wo = wrS > 0 ? 0.01 : 1;
+        let denW = wrS + wo;
+        if (!(denW > 0)) denW = 1;
+        const P = wr.map((x) => x / denW).concat([wo / denW]);
+        const recAlloc = new Array(k + 1).fill(0);
+        for (let c = 0; c < pt; c++) recAlloc[pickTd(P)]++;
+        let qbI = -1;
+        for (let i = 0; i < k; i++) if (pl[i].pos === "QB" && pl[i].starter && !out.includes(pl[i].id)) {
+          qbI = i;
+          break;
+        }
+        let qsh = 0;
+        if (qbI >= 0) qsh = Math.min(1, Math.max(0, Number(pl[qbI].rush_td_sh_ewm10) || 0));
+        const qbTd = binomial(rt, qsh, tdRand);
+        const rest = Math.max(0, rt - qbTd);
+        const wu = new Array(k);
+        let wuS = 0;
+        for (let i = 0; i < k; i++) {
+          if (i === qbI) {
+            wu[i] = 0;
+            continue;
+          }
+          const p = pl[i];
+          let w = wRush[0] * (ca[i] / caSum) + wRush[1] * (Number(p.gl_car_sh_ewm10) || 0) + wRush[2] * (Number(p.rush_td_sh_ewm10) || 0);
+          if (!(ca[i] > 0) || !(w > 0)) w = 0;
+          wu[i] = w;
+          wuS += w;
+        }
+        wo = wuS > 0 ? 0.01 : 1;
+        denW = wuS + wo;
+        if (!(denW > 0)) denW = 1;
+        const Pu = wu.map((x) => x / denW).concat([wo / denW]);
+        const rushAlloc = new Array(k + 1).fill(0);
+        if (qbI >= 0) rushAlloc[qbI] += qbTd;
+        for (let c = 0; c < rest; c++) rushAlloc[pickTd(Pu)]++;
+        for (let i = 0; i < k; i++) {
+          recTd[i][sim] = recAlloc[i];
+          rushTd[i][sim] = rushAlloc[i];
+          anyTd[i][sim] = recAlloc[i] + rushAlloc[i];
+        }
+      }
+      tdDraws.push({ pl, recTd, rushTd, anyTd });
+    }
+  }
   const rows = [];
   for (let T of teams) for (let i = 0; i < T.k; i++) {
     let p = T.pl[i];
@@ -187,6 +306,28 @@ function simulate(input, progress = () => {
       if (median <= 0 && hi <= 0) continue;
       let ratio = median > 0 ? (hi - lo) / median : null, cuts = model.widthCuts[stat + "|" + p.pos], tier = ratio === null || !cuts ? "Unrated" : ratio <= cuts[0] ? "Tight" : ratio <= cuts[1] ? "Medium" : "Wide";
       rows.push({ id: p.id, name: p.name, team: p.team, pos: p.pos, stat, median, line_80: Math.max(0, Math.floor(lo)), low: lo, high: hi, tier, width: ratio });
+    }
+  }
+  if (tdOn) {
+    for (const blk of tdDraws) {
+      for (let i = 0; i < blk.pl.length; i++) {
+        const p = blk.pl[i];
+        if (out.includes(p.id)) continue;
+        for (const [stat, v0] of [["rec_td", blk.recTd[i]], ["rush_td", blk.rushTd[i]], ["anytime_td", blk.anyTd[i]]]) {
+          const v = Float32Array.from(v0);
+          let sm = 0, ge1 = 0;
+          for (let j = 0; j < n; j++) {
+            sm += v[j];
+            if (v[j] >= 1) ge1++;
+          }
+          const mean = sm / n, p_ge1 = ge1 / n;
+          v.sort();
+          const q = (x) => v[Math.floor((n - 1) * x)], median = q(0.5), lo = q(0.2), hi = q(0.8);
+          if (median <= 0 && hi <= 0 && !(mean > 0)) continue;
+          const ratio = median > 0 ? (hi - lo) / median : null, cuts = model.widthCuts[stat + "|" + p.pos], tier = ratio === null || !cuts ? "Unrated" : ratio <= cuts[0] ? "Tight" : ratio <= cuts[1] ? "Medium" : "Wide";
+          rows.push({ id: p.id, name: p.name, team: p.team, pos: p.pos, stat, median, mean, p_ge1, line_80: Math.max(0, Math.floor(lo)), low: lo, high: hi, tier, width: ratio });
+        }
+      }
     }
   }
   for (const d of defDraws) {
@@ -204,7 +345,7 @@ function simulate(input, progress = () => {
     var _a, _b;
     return { "Tight": 0, "Medium": 1, "Wide": 2, "Unrated": 3 }[a.tier] - { "Tight": 0, "Medium": 1, "Wide": 2, "Unrated": 3 }[b.tier] || ((_a = a.width) != null ? _a : 1e9) - ((_b = b.width) != null ? _b : 1e9) || a.name.localeCompare(b.name);
   });
-  const outObj = { rows, n, maxConservationError, seed: input.seed || 1110187 };
+  const outObj = { rows, n, maxConservationError, seed: input.seed || 1110187, tdOutput: !!tdOn };
   if (input.debugTackles) {
     outObj.debugTackles = {
       faces: Object.fromEntries(teams.map((T) => [T.team, { pa: Array.from(T.pa), ra: Array.from(T.ra) }])),
