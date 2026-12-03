@@ -119,7 +119,7 @@
     var gs = S.games.slice().sort(function (a, b) { return (started(a) - started(b)) || (Date.parse(a.kickoff) - Date.parse(b.kickoff)); });
     var up = gs.filter(function (g) { return !started(g); }).length;
     $("gamelist").innerHTML = gs.map(function (g, i) {
-      var sep = (i === up && up > 0 && up < gs.length) ? '<h3 class="subhead">Already kicked off</h3>' : (i === 0 && up === 0 ? '<h3 class="subhead">This week\'s games have all kicked off. Next week posts Tuesday.</h3>' : "");
+      var sep = (i === up && up > 0 && up < gs.length) ? '<h3 class="subhead">Already kicked off</h3>' : (i === 0 && up === 0 ? '<h3 class="subhead">This week\'s games have all kicked off. The next board posts soon.</h3>' : "");
       var st = started(g) ? '<span class="tag done">Kicked off</span>' : '<span class="tag up">Upcoming</span>';
       return sep + '<a class="card game" href="#/game/' + esc(g.id) + '" aria-label="' + esc(tname(g.away) + " at " + tname(g.home) + ", " + kickoffText(g)) + '">' +
         '<div class="row teams"><div class="side">' + badge(g.away) + '<span class="nm">' + esc(nick(g.away)) + '</span></div><span class="at">@</span><div class="side r"><span class="nm">' + esc(nick(g.home)) + "</span>" + badge(g.home) + "</div></div>" +

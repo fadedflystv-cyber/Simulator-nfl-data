@@ -672,7 +672,7 @@ function render() {
     h = head("WEEK " + data.week + "  \xB7  " + data.season, "Pick a game", "Tap a matchup to project it. Everything runs on your phone.");
     h += `<div class="row"><div class="metric"><span class="label">THIS WEEK</span><strong>${data.games.length} <span class="label">games</span></strong></div><div class="metric"><span class="label">STATS THROUGH</span><strong>${(String(data.historyThrough || "").match(/week\s*(\d+)/i) || [])[1] ? "Week " + String(data.historyThrough).match(/week\s*(\d+)/i)[1] : "\u2014"}</strong></div></div><div class="section-label">Kickoffs \xB7 Central Time</div><div class="games-grid">`;
     const nowMs = Date.now(), wkState = NFLBoard.weekState(data, nowMs);
-    if (wkState === "over") h = h.replace('<div class="section-label">', '<div class="card week-over" role="status"><strong>Week ' + esc(data.week) + ' is done.</strong> Next week\u2019s games show up here on their own once they are posted (usually Tuesday). You can still look at this week\u2019s projections below.</div><div class="section-label">');
+    if (wkState === "over") h = h.replace('<div class="section-label">', '<div class="card week-over" role="status"><strong>Week ' + esc(data.week) + ' is done.</strong> Next week\u2019s games show up here on their own once they are posted. You can still look at this week\u2019s projections below.</div><div class="section-label">');
     h += NFLBoard.orderGames(data, nowMs).map((v) => {
       const st = NFLBoard.gameState(v, nowMs);
       const tag = st === "played" ? ' <span class="gstate">Played</span>' : st === "live" ? ' <span class="gstate live">In progress</span>' : "";
@@ -720,7 +720,7 @@ function render() {
       h += `<div class="info">These are projections, not guarantees.</div>`;
     }
   }
-  h += `<p class="build-ver">Preview ${APP_VERSION}` + (typeof Android === "undefined" ? ` \xB7 <a class="get-app" href="/android/SimulatorNFL.apk">Get the Android app</a>` : "") + `</p>`;
+  h += `<p class="build-ver">Preview ${APP_VERSION}` + (typeof Android === "undefined" && !/SimulatorNFLApp/.test(navigator.userAgent) ? ` \xB7 <a class="get-app" href="/android/SimulatorNFL.apk">Get the Android app</a>` : "") + `</p>`;
   E("app").innerHTML = h;
   syncChrome();
 }
