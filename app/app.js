@@ -568,7 +568,7 @@ const E = (id) => document.getElementById(id), esc = (s) => String(s != null ? s
   }
 }, save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let overrides = get("overrides", {}), reports = get("reports", {}), lastPull = get("lastPull", null), qbOverrides = get("qbOverrides", {}), liveOverlay = get("liveOverlay", {}), liveMeta = get("liveMeta", null), requests = /* @__PURE__ */ new Map(), seq = 0, gameCache = null, gameCacheKey = "", pullBusy = false;
-const APP_VERSION = "0.7.13-preview";
+const APP_VERSION = "1.0.0";
 const labels = { targets: "Targets", receptions: "Receptions", rec_yds: "Receiving Yards", rush_att: "Carries", rush_yds: "Rushing Yards", rush_rec_yds: "Rushing + Receiving Yards", pass_att: "Pass Attempts", completions: "Completions", pass_yds: "Passing Yards", solo_tackles: "Solo Tackles", assist_tackles: "Assisted Tackles", combined_tackles: "Total Tackles" };
 const tierLabel = { Tight: "High", Medium: "Medium", Wide: "Low", Unrated: "Not rated" };
 const tierClass = { Tight: "High", Medium: "Medium", Wide: "Low", Unrated: "Unrated" };
@@ -720,7 +720,7 @@ function render() {
       h += `<div class="info">These are projections, not guarantees.</div>`;
     }
   }
-  h += `<p class="build-ver">Preview ${APP_VERSION}` + (typeof Android === "undefined" && !/SimulatorNFLApp/.test(navigator.userAgent) ? ` \xB7 <a class="get-app" href="/android/SimulatorNFL.apk">Get the Android app</a>` : "") + `</p>`;
+  h += `<p class="build-ver">Simulator NFL ${APP_VERSION}` + (typeof Android === "undefined" && !/SimulatorNFLApp/.test(navigator.userAgent) ? ` \xB7 <a class="get-app" href="/android/SimulatorNFL.apk">Get the Android app</a>` : "") + `</p>`;
   E("app").innerHTML = h;
   syncChrome();
 }
