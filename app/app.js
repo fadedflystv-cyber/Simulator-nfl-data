@@ -1091,6 +1091,9 @@ document.addEventListener("change", (e) => {
   else render();
 });
 const REMOTE_CACHE = "nfl-board-remote";
+const SHOW_PUBLIC_SCHEDULE = true;
+const PREFER_CURRENT_WEEK = true;
+const BOARD_INSTALL_FROM_WORKER = true;
 Promise.all([loadBoardPair(), fetch("sim-worker.js?v=" + APP_VERSION).then((r) => r.text())]).then(([dm, w]) => {
   const d = dm[0], m = dm[1];
   workerBlobUrl = URL.createObjectURL(new Blob([w], { type: "application/javascript" }));
@@ -1223,8 +1226,6 @@ function openScreen(s) {
 }
 window.showScreen = (s) => openScreen(s);
 let boardBusy = false, pendingBoardReload = null;
-const SHOW_PUBLIC_SCHEDULE = true;
-const PREFER_CURRENT_WEEK = true;
 function loadScheduleTeaser() {
   if (SHOW_PUBLIC_SCHEDULE === false) return Promise.resolve(null);
   const t = Date.now();
@@ -1338,7 +1339,6 @@ function checkBoard(reason) {
 function hex(buf) {
   return Array.prototype.map.call(new Uint8Array(buf), (b) => ("0" + b.toString(16)).slice(-2)).join("");
 }
-const BOARD_INSTALL_FROM_WORKER = true;
 function memberToken() {
   try {
     return localStorage.getItem("simnfl_member_token") || "";
