@@ -376,8 +376,10 @@ globalThis.NFL_BOARD_CONFIG = { "sources": ["https://simulatornfl.pages.dev/boar
     const clone = JSON.parse(JSON.stringify(game2));
     const teams = [clone.away, clone.home];
     const used = /* @__PURE__ */ new Set();
+    if (!clone.teams) clone.teams = {};
     for (const t of teams) {
-      const list = clone.teams[t].players;
+      if (!clone.teams[t]) clone.teams[t] = { players: [] };
+      const list = clone.teams[t].players || (clone.teams[t].players = []);
       for (const p of list) {
         const o = overlay[p.id] || p.espnId && overlay["espn:" + p.espnId];
         if (!o) continue;
