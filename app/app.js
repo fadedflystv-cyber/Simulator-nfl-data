@@ -656,7 +656,9 @@ function matchLine() {
 function matchShort(g) {
   return `${esc(teamName(g.away))} at ${esc(teamName(g.home))}`;
 }
+const SHOW_HISTORY_LINE = false;
 function track(r) {
+  if (!SHOW_HISTORY_LINE) return "";
   let a = data.accuracy[r.stat + "|" + r.pos];
   if (!a) return "";
   let hits = Math.round(a.pct / 100 * a.n);
