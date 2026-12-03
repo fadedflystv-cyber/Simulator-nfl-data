@@ -1090,6 +1090,7 @@ document.addEventListener("change", (e) => {
   if (shouldRun) startRun();
   else render();
 });
+const REMOTE_CACHE = "nfl-board-remote";
 Promise.all([loadBoardPair(), fetch("sim-worker.js?v=" + APP_VERSION).then((r) => r.text())]).then(([dm, w]) => {
   const d = dm[0], m = dm[1];
   workerBlobUrl = URL.createObjectURL(new Blob([w], { type: "application/javascript" }));
@@ -1221,7 +1222,6 @@ function openScreen(s) {
   }
 }
 window.showScreen = (s) => openScreen(s);
-const REMOTE_CACHE = "nfl-board-remote";
 let boardBusy = false, pendingBoardReload = null;
 const SHOW_PUBLIC_SCHEDULE = true;
 const PREFER_CURRENT_WEEK = true;
