@@ -1,4 +1,4 @@
-globalThis.NFL_BOARD_CONFIG = { "sources": ["https://raw.githubusercontent.com/fadedflystv-cyber/simulator-nfl-data/main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/simulator-nfl-data@main/board.json", "https://simulator-nfl.netlify.app/board.json"], "enabled": true };
+globalThis.NFL_BOARD_CONFIG = { "sources": ["https://simulatornfl.pages.dev/board.json", "https://raw.githubusercontent.com/fadedflystv-cyber/Simulator-nfl-data/main/board.json", "https://raw.githubusercontent.com/fadedflystv-cyber/simulator-nfl-data/main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/Simulator-nfl-data@main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/simulator-nfl-data@main/board.json", "https://simulator-nfl.netlify.app/board.json"], "enabled": true };
 (function(root) {
   const TEAM = { JAC: "JAX", WSH: "WAS", LAR: "LA", ARZ: "ARI", SD: "LAC", OAK: "LV", STL: "LA", GNB: "GB", KAN: "KC", NWE: "NE", NOR: "NO", SFO: "SF", TAM: "TB", LVR: "LV", PHX: "ARI" };
   const ESPN_TEAMS = { 1: "ATL", 2: "BUF", 3: "CHI", 4: "CIN", 5: "CLE", 6: "DAL", 7: "DEN", 8: "DET", 9: "GB", 10: "TEN", 11: "IND", 12: "KC", 13: "LV", 14: "LA", 15: "MIA", 16: "MIN", 17: "NE", 18: "NO", 19: "NYG", 20: "NYJ", 21: "PHI", 22: "ARI", 23: "PIT", 24: "LAC", 25: "SF", 26: "SEA", 27: "TB", 28: "WAS", 29: "CAR", 30: "JAX", 33: "BAL", 34: "HOU" };
@@ -456,7 +456,8 @@ globalThis.NFL_BOARD_CONFIG = { "sources": ["https://raw.githubusercontent.com/f
 (function(root) {
   const GAME_LENGTH_MS = 4 * 36e5;
   const cfg = root.NFL_BOARD_CONFIG || {};
-  const sources = Array.isArray(cfg.sources) && cfg.sources.length ? cfg.sources.slice() : ["https://raw.githubusercontent.com/fadedflystv-cyber/simulator-nfl-data/main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/simulator-nfl-data@main/board.json", "https://simulator-nfl.netlify.app/board.json"];
+  const DEFAULT_SOURCES = ["https://simulatornfl.pages.dev/board.json", "https://raw.githubusercontent.com/fadedflystv-cyber/Simulator-nfl-data/main/board.json", "https://raw.githubusercontent.com/fadedflystv-cyber/simulator-nfl-data/main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/Simulator-nfl-data@main/board.json", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/simulator-nfl-data@main/board.json", "https://simulator-nfl.netlify.app/board.json"];
+  const sources = Array.isArray(cfg.sources) && cfg.sources.length ? cfg.sources.slice() : DEFAULT_SOURCES.slice();
   const enabled = cfg.enabled !== false;
   const CHECK_EVERY_MS = cfg.checkEveryMs || 3 * 36e5;
   const t = (s) => {
@@ -468,6 +469,9 @@ globalThis.NFL_BOARD_CONFIG = { "sources": ["https://raw.githubusercontent.com/f
     const v = t(d && d.createdCT);
     return Number.isFinite(v) ? v : 0;
   };
+  function isUsableBoard(d) {
+    return !!(d && Array.isArray(d.games) && d.games.length && Number(d.season) >= 2026 && Number(d.week) >= 1 && Number(d.week) <= 22);
+  }
   function rank(b) {
     return [Number(b && b.season) || 0, Number(b && b.week) || 0, created(b)];
   }
@@ -553,7 +557,7 @@ globalThis.NFL_BOARD_CONFIG = { "sources": ["https://raw.githubusercontent.com/f
     if (weekState(d, now) === "over") return gap >= 30 * 6e4;
     return gap >= CHECK_EVERY_MS;
   }
-  const api = { GAME_LENGTH_MS, sources, enabled, CHECK_EVERY_MS, isNewer, gameState, weekState, orderGames, pickDefaultGame, selectBoard, parseManifest, shouldCheck, rank };
+  const api = { GAME_LENGTH_MS, sources, enabled, CHECK_EVERY_MS, isUsableBoard, isNewer, gameState, weekState, orderGames, pickDefaultGame, selectBoard, parseManifest, shouldCheck, rank };
   root.NFLBoard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
@@ -579,7 +583,6 @@ const posChips = [{ id: "QB", label: "QB" }, { id: "RB", label: "RB" }, { id: "W
 const statOrder = { QB: ["pass_yds", "completions", "pass_att"], RB: ["rush_yds", "rush_att", "rec_yds", "rush_rec_yds", "receptions", "targets"], WR: ["rec_yds", "receptions", "targets", "rush_yds", "rush_att", "rush_rec_yds"], TE: ["rec_yds", "receptions", "targets", "rush_yds", "rush_att"], DEF: ["combined_tackles", "solo_tackles", "assist_tackles"] };
 const primaryStat = { QB: "pass_yds", RB: "rush_yds", WR: "rec_yds", TE: "rec_yds", DEF: "combined_tackles" };
 const isDefense = (r) => /^(DEF|DL|LB|DB|S|CB|DT|DE|ILB|OLB|NT|FS|SS|SAF)$/.test(r.pos) || /tackle/i.test(r.stat || "");
-/* 2026-11-28 CT NFL (owner t336u): targets are not receptions; targets rows are hidden, receptions show. Off switch: SHOW_TARGETS=true. */
 const SHOW_TARGETS = false;
 function rowsFor(pos, rows) {
   if (!SHOW_TARGETS) rows = rows.filter((r) => r.stat !== "targets");
@@ -1218,24 +1221,69 @@ function openScreen(s) {
 window.showScreen = (s) => openScreen(s);
 const REMOTE_CACHE = "nfl-board-remote";
 let boardBusy = false, pendingBoardReload = null;
+const SHOW_PUBLIC_SCHEDULE = true;
+const PREFER_CURRENT_WEEK = true;
+function loadScheduleTeaser() {
+  if (SHOW_PUBLIC_SCHEDULE === false) return Promise.resolve(null);
+  const t = Date.now();
+  const bases = [];
+  try {
+    bases.push(new URL("../", location.href).toString());
+  } catch (e) {
+  }
+  bases.push("https://simulatornfl.pages.dev/");
+  const tryBase = (i) => {
+    if (i >= bases.length) return Promise.resolve(null);
+    const b = bases[i];
+    return fetch(b + "board.json?t=" + t, { cache: "no-store" }).then((r) => {
+      if (!r.ok) throw Error("HTTP " + r.status);
+      return r.json();
+    }).then((man) => fetch(b + "sims/" + man.data.version + ".json?t=" + t, { cache: "no-store" }).then((r) => {
+      if (!r.ok) throw Error("HTTP " + r.status);
+      return r.json();
+    })).catch(() => tryBase(i + 1));
+  };
+  return tryBase(0);
+}
 function loadBoardPair() {
   const bust = APP_VERSION + "-" + Date.now();
-  const local = Promise.all([fetch("data.json?v=" + bust, { cache: "no-store" }).then((r) => r.json()), fetch("model.json?v=" + bust, { cache: "no-store" }).then((r) => r.json())]);
-  if (window.Android || !window.caches) return local;
-  return local.then(([d, m]) => caches.open(REMOTE_CACHE).then((c) => Promise.all([c.match("remote-data.json"), c.match("remote-model.json")])).then(([rd, rm]) => rd && rm ? Promise.all([rd.json(), rm.json()]).then(([d2, m2]) => {
-    if (NFLBoard.isNewer(d2, d)) {
-      console.log("BOARD_REMOTE_CACHED " + d2.version);
-      return [d2, m2];
+  const local = Promise.all([
+    fetch("data.json?v=" + bust, { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+    fetch("model.json?v=" + bust, { cache: "no-store" }).then((r) => r.json()).catch(() => null)
+  ]);
+  const cached = !window.caches ? Promise.resolve(null) : caches.open(REMOTE_CACHE).then((c) => Promise.all([c.match("remote-data.json"), c.match("remote-model.json")])).then(([rd, rm]) => rd && rm ? Promise.all([rd.json(), rm.json()]) : null).catch(() => null);
+  const teaser = loadScheduleTeaser().catch(() => null);
+  return Promise.all([local, cached, teaser]).then(([[d, m], pair, sched]) => {
+    const cands = [];
+    if (NFLBoard.isUsableBoard(d)) cands.push({ d, m, src: "local" });
+    if (pair && NFLBoard.isUsableBoard(pair[0])) cands.push({ d: pair[0], m: pair[1], src: "cache" });
+    if (NFLBoard.isUsableBoard(sched)) cands.push({ d: sched, m: m && !m.membersOnly ? m : null, src: "teaser" });
+    if (!cands.length) throw Error("no board");
+    let pick;
+    if (PREFER_CURRENT_WEEK !== false) pick = NFLBoard.selectBoard(cands.map((c) => c.d), Date.now());
+    else {
+      pick = cands[0].d;
+      for (const c of cands) if (NFLBoard.isNewer(c.d, pick)) pick = c.d;
     }
-    return [d, m];
-  }) : [d, m]).catch(() => [d, m]));
+    const chosen = cands.find((c) => c.d === pick) || cands[0];
+    console.log("BOARD_LOADED_FROM " + chosen.src + " " + chosen.d.version + " week " + chosen.d.week);
+    return [chosen.d, chosen.m || m];
+  });
 }
 function boardSources() {
   if (window.Android) return NFLBoard.sources.slice();
-  const own = new URL("board.json", location.href).toString();
-  return [own].concat(NFLBoard.sources.filter((u) => {
+  const own = [];
+  try {
+    own.push(new URL("../board.json", location.href).toString());
+  } catch (e) {
+  }
+  try {
+    own.push(new URL("board.json", location.href).toString());
+  } catch (e) {
+  }
+  return own.concat(NFLBoard.sources.filter((u) => {
     try {
-      return new URL(u).origin !== location.origin;
+      return !own.some((o) => o === u) && new URL(u).origin !== location.origin;
     } catch (e) {
       return false;
     }
@@ -1288,10 +1336,30 @@ function checkBoard(reason) {
 function hex(buf) {
   return Array.prototype.map.call(new Uint8Array(buf), (b) => ("0" + b.toString(16)).slice(-2)).join("");
 }
-function fetchBytes(url) {
-  return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" }).then((r) => {
+const BOARD_INSTALL_FROM_WORKER = true;
+function memberToken() {
+  try {
+    return localStorage.getItem("simnfl_member_token") || "";
+  } catch (e) {
+    return "";
+  }
+}
+function workerBoardUrl(file) {
+  const u = window.SIM_SITE_CONFIG && window.SIM_SITE_CONFIG.paywall && window.SIM_SITE_CONFIG.paywall.workerUrl || "";
+  if (!BOARD_INSTALL_FROM_WORKER || !u || !memberToken()) return null;
+  return String(u).replace(/\/$/, "") + "/board?file=" + file;
+}
+function fetchBytes(url, headers) {
+  return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store", headers: headers || {} }).then((r) => {
     if (!r.ok) throw Error("HTTP " + r.status);
     return r.arrayBuffer();
+  });
+}
+function fetchBoardBytes(entry, file) {
+  return fetchBytes(entry.url).catch((e) => {
+    const w = workerBoardUrl(file);
+    if (!w) throw e;
+    return fetchBytes(w, { authorization: "Bearer " + memberToken() });
   });
 }
 function installBoard(m) {
@@ -1304,7 +1372,7 @@ function installBoard(m) {
     requests.set(id, { resolve, reject });
     Android.installPacks(JSON.stringify({ data: m.data, model: m.model }), id);
   });
-  else p = Promise.all([fetchBytes(m.data.url), fetchBytes(m.model.url)]).then(([db, mb]) => Promise.all([crypto.subtle.digest("SHA-256", db), crypto.subtle.digest("SHA-256", mb)]).then(([h1, h2]) => {
+  else p = Promise.all([fetchBoardBytes(m.data, "data"), fetchBoardBytes(m.model, "model")]).then(([db, mb]) => Promise.all([crypto.subtle.digest("SHA-256", db), crypto.subtle.digest("SHA-256", mb)]).then(([h1, h2]) => {
     if (hex(h1) !== m.data.sha256 || hex(h2) !== m.model.sha256) throw Error("SHA-256 mismatch");
     const d = JSON.parse(new TextDecoder().decode(db));
     if (d.version !== m.version) throw Error("board version mismatch");
