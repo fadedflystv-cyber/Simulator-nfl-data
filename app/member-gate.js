@@ -8,8 +8,6 @@
   var PW = (window.SIM_SITE_CONFIG || {}).paywall || {};
   if (!PW.enabled || !PW.workerUrl || window.Android) return;
   var API = String(PW.workerUrl).replace(/\/$/, ""), TK = "simnfl_member_token";
-  /* 2026-12-03 CT NFL (t449u): signed-out users still load this week's game list (schedule teaser, no projections). Off switch: set GATE_BLOCK_SIGNED_OUT = true to restore the full-screen lock. */
-  var GATE_BLOCK_SIGNED_OUT = false;
   var tok = function () { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
   var realFetch = window.fetch.bind(window);
   var auth = function () { return { authorization: "Bearer " + tok() }; };
@@ -83,12 +81,12 @@
     var appDir = location.pathname.replace(/[^/]*$/, "");
     if (!m || u.pathname !== appDir + m[1] + ".json") return realFetch(input, init);
     return member.then(function (ok) {
-      if (!ok) { if (GATE_BLOCK_SIGNED_OUT) { showJoin(); throw new Error("members only"); } return realFetch(input, init); }
+      if (!ok) { showJoin(); throw new Error("members only"); }
       return realFetch(API + "/board?file=" + m[1], { headers: auth(), cache: "no-store" }).then(function (r) {
-        if (r.status === 401 || r.status === 402) { if (GATE_BLOCK_SIGNED_OUT) { showJoin(); throw new Error("members only"); } return realFetch(input, init); }
+        if (r.status === 401 || r.status === 402) { showJoin(); throw new Error("members only"); }
         return r;
       });
     });
   };
-  if (!tok() && GATE_BLOCK_SIGNED_OUT) document.addEventListener("DOMContentLoaded", showJoin);
+  if (!tok()) document.addEventListener("DOMContentLoaded", showJoin);
 })();

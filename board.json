@@ -2,14 +2,14 @@
  "schema": 1,
  "season": 2026,
  "week": 13,
- "createdCT": "2026-12-03T15:25:24.542715-06:00",
- "firstKickoff": "2026-12-03T19:15:00-06:00",
+ "createdCT": "2026-12-05T17:23:57.438871-06:00",
+ "firstKickoff": "2026-12-06T12:00:00-06:00",
  "lastKickoff": "2026-12-07T19:15:00-06:00",
- "games": 14,
+ "games": 13,
  "data": {
-  "url": "boards/2026-W13-snapshot-1203/data.json",
-  "sha256": "8f190a16913435193a40b69de9505c6f8c4cbb5f030f2a25f4e8b57a804b6086",
-  "version": "2026-W13-snapshot-1203"
+  "url": "boards/2026-W13-snapshot-1205/data.json",
+  "sha256": "74c549c73829cf7b7657e42f6ead2d0845b4d59db5a5df2c8b52f0bd3304506f",
+  "version": "2026-W13-snapshot-1205"
  },
  "model": {
   "url": "models/8019d5ba0418d438/model.json",
