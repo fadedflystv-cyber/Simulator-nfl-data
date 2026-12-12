@@ -1226,6 +1226,8 @@ function openScreen(s) {
 }
 window.showScreen = (s) => openScreen(s);
 let boardBusy = false, pendingBoardReload = null;
+const TEASER_NEWEST_ACROSS_SOURCES = true;
+const RELOAD_ON_NEWER_BOARD = true;
 function loadScheduleTeaser() {
   if (SHOW_PUBLIC_SCHEDULE === false) return Promise.resolve(null);
   const t = Date.now();
@@ -1235,18 +1237,32 @@ function loadScheduleTeaser() {
   } catch (e) {
   }
   bases.push("https://simulatornfl.pages.dev/");
-  const tryBase = (i) => {
-    if (i >= bases.length) return Promise.resolve(null);
-    const b = bases[i];
-    return fetch(b + "board.json?t=" + t, { cache: "no-store" }).then((r) => {
-      if (!r.ok) throw Error("HTTP " + r.status);
-      return r.json();
-    }).then((man) => fetch(b + "sims/" + man.data.version + ".json?t=" + t, { cache: "no-store" }).then((r) => {
-      if (!r.ok) throw Error("HTTP " + r.status);
-      return r.json();
-    })).catch(() => tryBase(i + 1));
-  };
-  return tryBase(0);
+  if (TEASER_NEWEST_ACROSS_SOURCES !== false) {
+    bases.push("https://raw.githubusercontent.com/fadedflystv-cyber/Simulator-nfl-data/main/", "https://cdn.jsdelivr.net/gh/fadedflystv-cyber/Simulator-nfl-data@main/");
+  }
+  const withCap = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Error("timeout")), 6e3))]);
+  const one = (b) => withCap(fetch(b + "board.json?t=" + t, { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw Error("HTTP " + r.status);
+    return r.json();
+  }).then((man) => fetch(b + "sims/" + man.data.version + ".json?t=" + t, { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw Error("HTTP " + r.status);
+    return r.json();
+  })));
+  if (TEASER_NEWEST_ACROSS_SOURCES === false) {
+    const tryBase = (i) => {
+      if (i >= bases.length) return Promise.resolve(null);
+      return one(bases[i]).catch(() => tryBase(i + 1));
+    };
+    return tryBase(0);
+  }
+  return Promise.all(bases.map((b) => one(b).then((d) => {
+    console.log("TEASER_SOURCE " + b + " " + (d && d.version) + " week " + (d && d.week));
+    return d;
+  }).catch(() => null))).then((list) => {
+    let best = null;
+    for (const d of list) if (NFLBoard.isUsableBoard(d) && (!best || NFLBoard.isNewer(d, best))) best = d;
+    return best;
+  });
 }
 function loadBoardPair() {
   const bust = APP_VERSION + "-" + Date.now();
@@ -1333,7 +1349,14 @@ function checkBoard(reason) {
       console.log("BOARD_INSTALL_FAIL " + newer[i].src + " " + (e && e.message));
       return tryInstall(i + 1);
     });
-    return tryInstall(0);
+    return tryInstall(0).then((ok) => {
+      if (!ok && RELOAD_ON_NEWER_BOARD !== false && newer.length && get("boardReloadedFor", "") !== newer[0].version) {
+        save("boardReloadedFor", newer[0].version);
+        console.log("BOARD_RELOAD_FOR " + newer[0].version);
+        applyNewBoard(newer[0]);
+      }
+      return ok;
+    });
   }).then(done, (e) => done(false));
 }
 function hex(buf) {
