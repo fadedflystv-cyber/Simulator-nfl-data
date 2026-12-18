@@ -1094,6 +1094,9 @@ const REMOTE_CACHE = "nfl-board-remote";
 const SHOW_PUBLIC_SCHEDULE = true;
 const PREFER_CURRENT_WEEK = true;
 const BOARD_INSTALL_FROM_WORKER = true;
+// 2026-12-18 CT (NFL): moved above the startup Promise.all below. Declared after it (since cb4387e, Dec 12), loadBoardPair() -> loadScheduleTeaser() hit the TDZ and /app/ stuck on "Loading".
+const TEASER_NEWEST_ACROSS_SOURCES = true;
+const RELOAD_ON_NEWER_BOARD = true;
 Promise.all([loadBoardPair(), fetch("sim-worker.js?v=" + APP_VERSION).then((r) => r.text())]).then(([dm, w]) => {
   const d = dm[0], m = dm[1];
   workerBlobUrl = URL.createObjectURL(new Blob([w], { type: "application/javascript" }));
@@ -1226,8 +1229,6 @@ function openScreen(s) {
 }
 window.showScreen = (s) => openScreen(s);
 let boardBusy = false, pendingBoardReload = null;
-const TEASER_NEWEST_ACROSS_SOURCES = true;
-const RELOAD_ON_NEWER_BOARD = true;
 function loadScheduleTeaser() {
   if (SHOW_PUBLIC_SCHEDULE === false) return Promise.resolve(null);
   const t = Date.now();
