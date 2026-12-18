@@ -19,7 +19,7 @@
   window.SIM_MEMBER_GATE = { member: member };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var shown = false;
-  // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off Season Pass and first-month Pro Monthly is live (server clock + owner off switch).
+  // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off first-month Pro Monthly is live (server clock + owner off switch).
   // Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the sale price UI without arming the live sale.
   function salePreviewOn() {
     try {
@@ -37,21 +37,16 @@
     var box = document.createElement("div");
     box.className = "mg-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Members only");
     box.innerHTML = '<div class="mg-box"><h2>Members only</h2><p>The simulator is part of the membership: full player projections for every game, every week.</p>' +
-      plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") + plan(PW.seasonLink, "Season Pass", "$" + (PW.priceSeason || 349) + " through the Super Bowl") +
+      plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") +
+      /* season plan removed 2026-12-18 CT (NFL, t512u): Pro Monthly is the only plan. */
       '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>' +
       '<form class="mg-form" novalidate><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
       '<form class="mg-form mg-code" novalidate><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
       '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';
     (document.body || document.documentElement).appendChild(box);
-    salePromise.then(function (sale) { // swap in Cyber Monday prices when the Worker says the sale is live (t365u: Season Pass + first month of Pro Monthly)
+    salePromise.then(function (sale) { // swap in Cyber Monday prices when the Worker says the sale is live (t365u: first month of Pro Monthly; season plan dropped 2026-12-18)
       if (!sale) return;
       var code = encodeURIComponent(sale.code);
-      var season = PW.seasonLink && box.querySelector('a.mg-plan[href^="' + PW.seasonLink + '"]');
-      if (season) {
-        season.setAttribute("href", PW.seasonLink + "?prefilled_promo_code=" + code);
-        season.className = "mg-plan sale";
-        season.innerHTML = "<b>Season Pass</b> <span class=\"mg-badge\">40% off, Cyber Monday</span><span><s>$" + esc(sale.regularPrice) + "</s> <b>$" + esc(sale.salePrice) + "</b> through the Super Bowl</span>";
-      }
       var monthly = PW.monthlyLink && sale.monthlySalePrice && box.querySelector('a.mg-plan[href^="' + PW.monthlyLink + '"]');
       if (monthly) {
         monthly.setAttribute("href", PW.monthlyLink + "?prefilled_promo_code=" + code);

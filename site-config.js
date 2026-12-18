@@ -7,11 +7,10 @@ window.SIM_SITE_CONFIG = {
   siteUrl: "https://simulatornfl.pages.dev/",
   paywall: {
     enabled: true,
-    priceText: "$79 / month or $349 / season",  // owner t250s1031 "Go higher" (2026-11-27 CT); one tier, no trial; paywall still disabled
+    priceText: "$79 / month",  // 2026-12-18 CT (NFL, Brandon t512u): season plan removed; Pro Monthly is the only plan. Monthly stays $79 until the staged $25 link exists.
     priceMonthly: 79,                    // for the paywall placeholder (disabled)
-    priceSeason: 349,                    // Sept-Feb season pass (285 games incl. playoffs)
+    // priceSeason / seasonLink removed 2026-12-18 CT (NFL, Brandon t512u): season plan no longer sold. Rollback: restore from backups/*_CT_NFL_drop_season_pass/.
     monthlyLink: "https://buy.stripe.com/dRm5kC5iUgH5aX7grmcbC00",   // Pro Monthly $79 (ToS checkbox required at checkout)
-    seasonLink: "https://buy.stripe.com/4gM6oG9zafD19T38YUcbC01",    // Season Pass $349 one-time, access to 2027-02-15
     portalUrl: "https://billing.stripe.com/p/login/dRm5kC5iUgH5aX7grmcbC00", // Stripe customer portal: cancel = stop renewal, no refunds
     workerUrl: "https://simulator-nfl-paywall.simulatornfl.workers.dev"   // live since 2026-11-27 8:30 PM CT (NFL); off switch: tools/paywall_off.sh
   },
