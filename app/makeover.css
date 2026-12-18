@@ -1,0 +1,102 @@
+/* Simulator NFL (NFL) /app/ mobile makeover styles. 2026-12-18 CT, SN-92. Only applies when <html class="mk"> (off switch: /app/?classic=1).
+   Brand palette: navy #0b1220, green #3ee08f, coral accents. */
+html.mk{--bg:#0b1220;--card:#111b2e;--line:#1f2c44;--text:#eef3fb;--dim:#9aaac2;--lime:#3ee08f;--teal:#3ee08f;--coral:#ff7a6b}
+html.mk body{background:var(--bg);font-size:15px}
+html.mk header{background:#0b1220;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+html.mk .brand{font-size:19px}
+html.mk .brand b{color:#3ee08f}
+html.mk .brand small{display:none}
+html.mk .mark{background:#3ee08f;color:#0b1220;transform:none;border-radius:9px;width:32px;height:32px;font-size:19px}
+html.mk .status{margin-top:0;margin-left:auto;font-size:11px;display:block}
+html.mk header{display:flex;align-items:center}
+html.mk main{padding:16px 16px 20px;max-width:760px}
+html.mk h1{font-size:26px;letter-spacing:-.6px;margin:2px 0 12px}
+html.mk h3{font-size:15px}
+html.mk .card{background:var(--card);border-color:var(--line);border-radius:14px;padding:14px;margin:10px 0}
+html.mk .mk-kicker{font-size:11px;letter-spacing:1.6px;font-weight:800;color:#3ee08f}
+html.mk .mk-sec{margin:20px 0 8px;color:var(--dim)}
+html.mk .mk-title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+html.mk .mk-count{font-size:13px;color:var(--dim);margin-bottom:14px;white-space:nowrap}
+html.mk .mk-match{font-size:24px}
+
+/* Track record */
+html.mk .mk-track{background:linear-gradient(145deg,#10243a,#0f1a2d 60%);border:1px solid #23405a;border-radius:16px;padding:16px;margin:4px 0 6px}
+html.mk .mk-big{font-size:20px;font-weight:800;line-height:1.25;margin-top:6px;letter-spacing:-.3px}
+html.mk .mk-big b{display:block;font-size:44px;line-height:1;color:#3ee08f;letter-spacing:-1.5px;margin-bottom:4px}
+html.mk .mk-track-sub{font-size:13px;color:#c3cfe0;line-height:1.45;margin-top:8px}
+html.mk .mk-calls{margin-top:12px;border-top:1px solid #23405a}
+html.mk .mk-call{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1b3048}
+html.mk .mk-call-name{font-size:14px;font-weight:700}
+html.mk .mk-call-name small{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-top:2px}
+html.mk .mk-call-nums{display:flex;gap:6px}
+html.mk .mk-call-nums span{min-width:52px;text-align:center;background:#0b1220;border:1px solid var(--line);border-radius:9px;padding:4px 6px;font-size:16px;font-weight:800}
+html.mk .mk-call-nums small{display:block;font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+html.mk .mk-call-nums .mk-hit{border-color:#3ee08f;color:#3ee08f}
+html.mk details.mk-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:#3ee08f;padding:10px 0 2px;min-height:32px}
+html.mk details.mk-more>summary::-webkit-details-marker{display:none}
+html.mk details.mk-more>summary::after{content:" \25BE";font-size:11px}
+html.mk details.mk-more[open]>summary::after{content:" \25B4"}
+html.mk details.mk-more p{font-size:12.5px;color:var(--dim);line-height:1.5;margin:8px 0 0}
+
+/* Games list */
+html.mk .mk-game{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin:8px 0}
+html.mk .mk-game.selected{border-color:#3ee08f;background:#10261f}
+html.mk .mk-game-teams{display:flex;align-items:center;gap:6px}
+html.mk .mk-game .team{width:auto;min-width:42px;height:30px;padding:0 8px;border-radius:8px;background:#1a2940;font-size:13px}
+html.mk .mk-game-sub{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.35}
+html.mk .chev{color:var(--dim);font-size:22px}
+
+/* Run screen */
+html.mk select{font-size:15px}
+html.mk .mk-roster>summary{padding:2px 0;font-size:15px;color:var(--text)}
+html.mk .mk-roster>summary small{font-weight:500;color:var(--dim);margin-left:6px;font-size:13px}
+html.mk .mk-roster h3{margin-top:12px}
+html.mk .run-cta button.full,.mk .run-cta .full{background:#3ee08f;color:#0b1220;font-weight:800}
+
+/* Presets */
+html.mk .mk-presets{margin:6px 0 12px}
+html.mk .mk-presets-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1.6px;font-weight:800;color:var(--dim);text-transform:uppercase;margin-bottom:8px;min-height:28px}
+html.mk .mk-reset{background:transparent;border:1px solid #ff7a6b;color:#ff7a6b;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;min-height:30px;letter-spacing:.3px;text-transform:none}
+html.mk .mk-preset-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.mk .mk-preset{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#111b2e;border:1px solid #24344f;border-radius:12px;padding:10px 12px;color:var(--text);min-height:58px;cursor:pointer}
+html.mk .mk-preset b{font-size:14px;font-weight:800;line-height:1.2}
+html.mk .mk-preset small{font-size:11.5px;color:var(--dim);line-height:1.25}
+html.mk .mk-preset.on{border-color:#3ee08f;background:#0f2a22;box-shadow:inset 0 0 0 1px #3ee08f}
+html.mk .mk-preset.on b{color:#3ee08f}
+html.mk .mk-note{font-size:13.5px;color:#c3cfe0;line-height:1.45;margin:4px 0 10px}
+html.mk .mk-note b{color:#3ee08f}
+
+/* Position chips */
+html.mk button.poschip{font-size:13px;padding:8px 13px;background:#111b2e;border-color:#24344f;min-height:36px}
+html.mk button.poschip.on{background:#0f2a22;border-color:#3ee08f;color:#3ee08f}
+
+/* Player cards */
+html.mk .mk-card{padding:13px 14px}
+html.mk .mk-player-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+html.mk .mk-name{font-size:16px;font-weight:800;letter-spacing:-.2px}
+html.mk .mk-team{font-size:11.5px;font-weight:700;color:var(--dim);background:#0b1220;border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+html.mk .mk-stat{padding-top:2px}
+html.mk .mk-stats .mk-stat{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+html.mk .mk-stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+html.mk .mk-stat-name{font-size:13.5px;font-weight:700;color:#d6dfec}
+html.mk .pill{font-size:11px;padding:3px 8px}
+html.mk .pill.High{background:#123524;color:#3ee08f}
+html.mk .pill.Low{background:#3a2322;color:#ff9a8e}
+html.mk .mk-nums{display:grid;grid-template-columns:1.1fr .9fr 1.2fr;gap:6px}
+html.mk .mk-nums>div{background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+html.mk .mk-nums small,.mk-proj small{display:block;font-size:11px;color:var(--dim);font-weight:600;margin-bottom:2px}
+html.mk .mk-nums strong{font-size:17px;font-weight:800;white-space:nowrap}
+html.mk .mk-nums .mk-proj{border-color:#2b5a45}
+html.mk .mk-nums .mk-proj strong{font-size:22px;color:#3ee08f}
+html.mk .mk-stats>summary{font-size:13px}
+html.mk .mk-usual{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#c3cfe0}
+html.mk .mk-up{color:#ff7a6b;font-weight:800}
+html.mk .mk-td{display:flex;align-items:center;gap:12px}
+html.mk .mk-td .mk-player-head{margin-bottom:0;flex-direction:column;align-items:flex-start;gap:4px}
+html.mk .mk-td-body{flex:1;min-width:0}
+html.mk .mk-rank{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0b1220;border:1px solid #24344f;font-weight:800;font-size:13px;color:#3ee08f;flex-shrink:0}
+html.mk .mk-td .mk-proj{text-align:right}
+html.mk .mk-td .mk-proj strong{font-size:22px;color:#3ee08f}
+html.mk .info{font-size:12.5px}
+@media (max-width:340px){html.mk .mk-preset-row{grid-template-columns:1fr}}
+html.mk .mk-reset[disabled]{opacity:.35;border-color:var(--dim);color:var(--dim)}

@@ -564,7 +564,7 @@ globalThis.NFL_BOARD_CONFIG = { "sources": ["https://simulatornfl.pages.dev/boar
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 "use strict";
-let data, model, workerBlobUrl, screen = "games", gameId, mode = 1e4, results = null, runMs = 0, busy = false, pct = 0, worker, stale = false, posFilter = "WR", pendingCapture = null, pendingScreen = null;
+let data, model, workerBlobUrl, screen = "games", gameId, mode = 5e4 /* 2026-12-18 CT NFL SN-92: 50,000 sims per game (was 10,000) */, results = null, runMs = 0, busy = false, pct = 0, worker, stale = false, posFilter = "WR", pendingCapture = null, pendingScreen = null;
 const E = (id) => document.getElementById(id), esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]), get = (k, d) => {
   var _a;
   try {
@@ -671,6 +671,8 @@ function track(r) {
 }
 function render() {
   if (!data) return;
+  // 2026-12-18 CT (NFL, SN-92): mobile makeover layout. Off switch: /app/?classic=1 (or MAKEOVER_ENABLED=false in makeover.js).
+  if (window.NFLMakeover && NFLMakeover.on()) return NFLMakeover.render({ E, esc, fmt, data, screen, gameId, game, results, busy, pct, stale, posFilter, liveMeta, players, active, starter, liveTag, liveTagFor, statusBadge, qbLabel, btn, matchLine, matchShort, teamName, rowsFor, defaultPos, sortStats, playerOrder, labels, tierLabel, tierClass, primaryStat, isDefense, NFLBoard, NFLLive, APP_VERSION, render, setPos: (p) => { posFilter = p; }, syncChrome });
   document.body.classList.toggle("on-run", screen === "run");
   E("nav").innerHTML = tabs.map(([s, icon, title]) => `<button data-screen="${s}" class="${screen === s ? "active" : ""}"><span>${icon}</span>${title}</button>`).join("");
   const g = game();
