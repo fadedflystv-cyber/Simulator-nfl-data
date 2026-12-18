@@ -29,10 +29,10 @@
   var PW = CFG.paywall || {}, API = String(PW.workerUrl || "").replace(/\/$/, ""), TK = "simnfl_member_token";
   var member = { signedIn: false, active: false }, payNote = "";
   /* Cyber Monday 2026 (NFL, added 2026-11-28 CT). Status comes from the paywall Worker /sale (server clock, owner off switch); if it is unreachable or off, nothing shows.
-     40% off the first month of Pro Monthly (then $79/month); the season-plan part was dropped 2026-12-18 CT. All sales final. The promo code is applied through the Stripe link (prefilled_promo_code). */
+     40% off the first month of Pro Monthly (then the regular monthly price); the season-plan part was dropped 2026-12-18 CT. All sales final. The promo code is applied through the Stripe link (prefilled_promo_code). */
   var SALE = null, saleSkew = 0, saleTimer = 0;
   /* Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the Cyber Monday price UI
-     ($79 struck, $47.40 first month, "40% off, Cyber Monday" badge) without arming the live sale. Never on the public host. */
+     (old monthly price struck, sale first-month price, "40% off, Cyber Monday" badge) without arming the live sale. Never on the public host. */
   function salePreviewOn() {
     try {
       var h = location.hostname;
@@ -61,9 +61,9 @@
     /* 2026-12-18 CT (NFL, Brandon t512u): the season plan is no longer sold, so the banner only ever offers Pro Monthly. */
     if (!SALE || !PW.monthlyLink || !SALE.monthlySalePrice || member.active || !saleLeft()) { el.hidden = true; return; }
     var mail = member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "";
-    el.innerHTML = '<div class="sb-in"><span class="sb-pct">40% off, Cyber Monday</span><span class="sb-txt"><b>Pro Monthly</b> <s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> first month, then $" + esc(PW.priceMonthly || 79) + '/month. <span id="sbleft" class="sb-left">' + esc(saleLeft()) + ' (11:59 PM CT tonight)</span></span>' +
+    el.innerHTML = '<div class="sb-in"><span class="sb-pct">40% off, Cyber Monday</span><span class="sb-txt"><b>Pro Monthly</b> <s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> first month, then $" + esc(PW.priceMonthly || "25") + '/month. <span id="sbleft" class="sb-left">' + esc(saleLeft()) + ' (11:59 PM CT tonight)</span></span>' +
       '<a class="cta sb-cta" href="' + esc(saleHref("monthly", mail)) + '" rel="noopener">Pro Monthly</a>' +
-      '</div><p class="sb-fine">Discount applied for you at checkout. 40% off your first month of Pro Monthly, then $79/month. All sales final.</p>';
+      '</div><p class="sb-fine">Discount applied for you at checkout. 40% off your first month of Pro Monthly, then $' + esc(PW.priceMonthly || "25") + '/month. All sales final.</p>';
     el.hidden = false;
     saleTimer = setInterval(function () { var t = saleLeft(), l = $("sbleft"); if (!t) { el.hidden = true; clearInterval(saleTimer); if (S) route(); return; } if (l) l.textContent = t + " (11:59 PM CT tonight)"; }, 1000);
   }
@@ -168,8 +168,8 @@
     var mailAmp = member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "";
     var plan = function (href, name, price) { return href ? '<a class="cta plan" href="' + esc(href + mailQ) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(price) + "</span></a>" : ""; };
     var monthlyPlan = (SALE && PW.monthlyLink && SALE.monthlySalePrice && saleLeft())
-      ? '<a class="cta plan sale" href="' + esc(saleHref("monthly", mailAmp)) + '" rel="noopener"><b>Pro Monthly</b> <span class="sb-pct">40% off first month</span><span><s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || 79) + "/month</span></a>"
-      : plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month");
+      ? '<a class="cta plan sale" href="' + esc(saleHref("monthly", mailAmp)) + '" rel="noopener"><b>Pro Monthly</b> <span class="sb-pct">40% off first month</span><span><s>$' + esc(SALE.monthlyRegularPrice) + "</s> <b>$" + esc(SALE.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || "25") + "/month</span></a>"
+      : plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || "25") + " / month");
     /* season plan removed 2026-12-18 CT (NFL, Brandon t512u): Pro Monthly is the only plan. */
     return '<div class="card joinbox" role="region" aria-label="Members only"><h3>' + esc(title || "Members only") + '</h3><p>' + esc(sub || "Full player projections for every game, every week.") + '</p>' +
       '<div class="plans">' + monthlyPlan + "</div>" +

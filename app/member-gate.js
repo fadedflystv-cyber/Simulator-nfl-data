@@ -37,7 +37,7 @@
     var box = document.createElement("div");
     box.className = "mg-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Members only");
     box.innerHTML = '<div class="mg-box"><h2>Members only</h2><p>The simulator is part of the membership: full player projections for every game, every week.</p>' +
-      plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || 79) + " / month") +
+      plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || "25") + " / month") +
       /* season plan removed 2026-12-18 CT (NFL, t512u): Pro Monthly is the only plan. */
       '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>' +
       '<form class="mg-form" novalidate><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
@@ -51,7 +51,7 @@
       if (monthly) {
         monthly.setAttribute("href", PW.monthlyLink + "?prefilled_promo_code=" + code);
         monthly.className = "mg-plan sale";
-        monthly.innerHTML = "<b>Pro Monthly</b> <span class=\"mg-badge\">40% off first month</span><span><s>$" + esc(sale.monthlyRegularPrice) + "</s> <b>$" + esc(sale.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || 79) + "/month</span>";
+        monthly.innerHTML = "<b>Pro Monthly</b> <span class=\"mg-badge\">40% off first month</span><span><s>$" + esc(sale.monthlyRegularPrice) + "</s> <b>$" + esc(sale.monthlySalePrice) + "</b> · 40% off your first month, then $" + esc(PW.priceMonthly || "25") + "/month</span>";
       }
     });
     var say = function (t, warn) { var m = box.querySelector(".mg-msg"); m.textContent = t; m.classList.toggle("mg-warn", !!warn); };
