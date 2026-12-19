@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "games": 28,
+ "boards": [
+  "2026-W13-snapshot-1205",
+  "2026-W14-snapshot-1212",
+  "2026-W15-snapshot-1217 (SF@LAC)"
+ ],
+ "summary": [
+  {
+   "stat": "receptions",
+   "label": "Receptions",
+   "minProj": 2,
+   "tolerance": 1,
+   "unit": "catch",
+   "n": 255,
+   "within": 153,
+   "exact": 55
+  },
+  {
+   "stat": "combined_tackles",
+   "label": "Tackles (combined)",
+   "minProj": 3,
+   "tolerance": 1,
+   "unit": "tackle",
+   "n": 469,
+   "within": 224,
+   "exact": 82
+  },
+  {
+   "stat": "rush_att",
+   "label": "Carries",
+   "minProj": 5,
+   "tolerance": 2,
+   "unit": "carries",
+   "n": 82,
+   "within": 35,
+   "exact": 14
+  },
+  {
+   "stat": "rec_yds",
+   "label": "Receiving yards",
+   "minProj": 15,
+   "tolerance": 15,
+   "unit": "yards",
+   "n": 228,
+   "within": 101,
+   "exact": 1
+  },
+  {
+   "stat": "rush_yds",
+   "label": "Rushing yards",
+   "minProj": 20,
+   "tolerance": 20,
+   "unit": "yards",
+   "n": 77,
+   "within": 36,
+   "exact": 0
+  },
+  {
+   "stat": "pass_yds",
+   "label": "Passing yards",
+   "minProj": 0,
+   "tolerance": 25,
+   "unit": "yards",
+   "n": 56,
+   "within": 20,
+   "exact": 0
+  }
+ ]
+}

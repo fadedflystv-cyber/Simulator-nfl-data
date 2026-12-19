@@ -14,6 +14,9 @@ window.SIM_SITE_CONFIG = {
     portalUrl: "https://billing.stripe.com/p/login/dRm5kC5iUgH5aX7grmcbC00", // Stripe customer portal: cancel = stop renewal, no refunds
     workerUrl: "https://simulator-nfl-paywall.simulatornfl.workers.dev"   // live since 2026-11-27 8:30 PM CT (NFL); off switch: tools/paywall_off.sh
   },
+  // 2026-12-19 CT (NFL, SN-96): trust block on the paywall boxes (what you get, cancel anytime, KICKOFF10, one-game trial, graded record link).
+  // Off switch: set conversionTrust.enabled = false to restore the old paywall copy.
+  conversionTrust: { enabled: true, recordUrl: "record.html", promoCode: "KICKOFF10", promoText: "$10 first month", promoEnds: "Dec 27" },
   ads: {
     enabled: false,
     network: "",                         // e.g. "carbon" or "ethicalads" once approved; empty = labeled placeholder

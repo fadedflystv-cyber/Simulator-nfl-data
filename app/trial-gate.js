@@ -13,6 +13,23 @@
   var tok = function () { return ls.get(TK); };
   var realFetch = window.fetch.bind(window);
   var auth = function () { return tok() ? { authorization: "Bearer " + tok() } : {}; };
+  /* 2026-12-19 CT (NFL, SN-96): trust lines for the app paywall boxes. Off switch: site-config conversionTrust.enabled = false. */
+  var TRUST = (window.SIM_SITE_CONFIG && window.SIM_SITE_CONFIG.conversionTrust) || {};
+  function trustHtml() {
+    if (TRUST.enabled !== true) return "";
+    return '<div class="mg-trust" style="text-align:left;font-size:14px;line-height:1.5;margin:8px 0 10px">' +
+      '<ul style="margin:0 0 8px;padding-left:18px"><li>Every player in every game: passing, rushing, receiving (receptions and yards) and tackles.</li>' +
+      '<li>Median and typical range for every stat, from <b>50,000 simulations per game</b>.</li>' +
+      '<li>New board every Tuesday, rechecked Thursday and Saturday.</li></ul>' +
+      '<p style="margin:4px 0"><b>Cancel anytime.</b> Canceling stops the next renewal; access runs to the end of the paid month.<br>' +
+      'Launch code <b>' + esc(TRUST.promoCode || "KICKOFF10") + '</b>: ' + esc(TRUST.promoText || "$10 first month") + ', through ' + esc(TRUST.promoEnds || "Dec 27") + '. Enter it at checkout.</p>' +
+      '<p style="margin:4px 0"><a href="../' + esc(TRUST.recordUrl || "record.html") + '">See our graded record</a> (published boards vs final box scores).</p></div>';
+  }
+  function finalHtml() {
+    if (TRUST.enabled === true) return '<p class="mg-final">Renews monthly until you cancel. All sales final, no refunds. By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>';
+    return null;
+  }
+
   function deviceId() {
     var d = ls.get("simnfl_device");
     if (!/^[A-Za-z0-9_-]{16,128}$/.test(d)) {
@@ -66,9 +83,10 @@
   var price = function (v, d) { return v == null || v === "" ? d : v; };
   function plans() {
     var p = function (href, name, txt) { return href ? '<a class="mg-plan" href="' + esc(href) + '" rel="noopener"><b>' + esc(name) + "</b><span>" + esc(txt) + "</span></a>" : ""; };
-    return p(PW.monthlyLink, "Pro Monthly", "$" + price(PW.priceMonthly, 25) + " / month") +
+    return trustHtml() +
+      p(PW.monthlyLink, "Pro Monthly", "$" + price(PW.priceMonthly, 25) + " / month") +
       /* season plan removed 2026-12-18 CT (NFL, t512u): Pro Monthly is the only plan. */
-      '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>';
+      (finalHtml() || "<p class='mg-final'><b>All sales final — no refunds.</b> By purchasing you agree to the <a href='../terms.html'>Terms</a>.</p>");
   }
   function paywall(msg) {
     modal("<h2>Your free simulation is used</h2><p>" + esc(msg || "Join to run every game, every week: full player projections, 50,000 sims per game.") + "</p>" + plans());

@@ -61,7 +61,22 @@
   }
   var COUNT_NOTE = '<p>Pre-kickoff projections, graded vs final box scores, Weeks 10\u201312 (31 games). Boards were built before kickoff and played out 50,000 times per game. "Dead on" means the final number matched the projection exactly. These are selected results, not every projection. Past results do not guarantee future ones.</p>';
 
+  // 2026-12-19 CT (NFL, SN-96): published-board graded record replaces the Weeks 10-12 "dead on" block (those boards were re-simulated after the games).
+  // Numbers from record.json (live published pre-kickoff boards W13 12/05, W14 12/12, W15 12/17 SF@LAC, graded vs final ESPN box scores).
+  // Off switch: site-config conversionTrust.enabled = false restores the old block.
+  var PUB = { games: 28, recWithin: 153, recN: 255, tkWithin: 224, tkN: 469 };
+  function publishedRecordOn() {
+    var c = window.SIM_SITE_CONFIG && window.SIM_SITE_CONFIG.conversionTrust;
+    return !!(c && c.enabled === true);
+  }
+  function publishedTrackBlock() {
+    return '<section class="mk-track" aria-label="Graded record"><div class="mk-kicker">GRADED RECORD</div>' +
+      '<div class="mk-big"><b>' + PUB.recWithin + ' of ' + PUB.recN + '</b> receptions projections within 1 catch</div>' +
+      '<div class="mk-track-sub">' + PUB.tkWithin + ' of ' + PUB.tkN + ' tackle projections within 1 tackle. ' + PUB.games + ' finished games from the boards we published before kickoff (Weeks 13–15), graded vs final box scores. 50,000 simulations per game.</div>' +
+      '<p class="mk-note" style="margin:10px 0 0"><a href="../record.html" style="color:#3ee08f;font-weight:700">See every game, misses included →</a></p></section>';
+  }
   function trackBlock(E2, compact) {
+    if (publishedRecordOn()) return publishedTrackBlock();
     var h = '<section class="mk-track" aria-label="Track record"><div class="mk-kicker">TRACK RECORD</div>' +
       '<div class="mk-big"><b>' + TRACK.deadOn + '</b> player stats called dead on</div>' +
       '<div class="mk-track-sub">Pre-kickoff projections, graded vs final box scores, Weeks 10\u201312. 50,000 simulations per game.</div>';
