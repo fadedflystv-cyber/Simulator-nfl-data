@@ -21,23 +21,6 @@
   var shown = false;
   // Cyber Monday 2026 (NFL): the Worker /sale says whether the 40% off first-month Pro Monthly is live (server clock + owner off switch).
   // Local preview only (t364u): ?sale_preview=1 on localhost/127.0.0.1 forces the sale price UI without arming the live sale.
-  /* 2026-12-19 CT (NFL, SN-96): trust lines for the app paywall boxes. Off switch: site-config conversionTrust.enabled = false. */
-  var TRUST = (window.SIM_SITE_CONFIG && window.SIM_SITE_CONFIG.conversionTrust) || {};
-  function trustHtml() {
-    if (TRUST.enabled !== true) return "";
-    return '<div class="mg-trust" style="text-align:left;font-size:14px;line-height:1.5;margin:8px 0 10px">' +
-      '<ul style="margin:0 0 8px;padding-left:18px"><li>Every player in every game: passing, rushing, receiving (receptions and yards) and tackles.</li>' +
-      '<li>Median and typical range for every stat, from <b>50,000 simulations per game</b>.</li>' +
-      '<li>New board every Tuesday, rechecked Thursday and Saturday.</li></ul>' +
-      '<p style="margin:4px 0"><b>Cancel anytime.</b> Canceling stops the next renewal; access runs to the end of the paid month.<br>' +
-      'Launch code <b>' + esc(TRUST.promoCode || "KICKOFF10") + '</b>: ' + esc(TRUST.promoText || "$10 first month") + ', through ' + esc(TRUST.promoEnds || "Dec 27") + '. Enter it at checkout.</p>' +
-      '<p style="margin:4px 0"><a href="../' + esc(TRUST.recordUrl || "record.html") + '">See our graded record</a> (published boards vs final box scores).</p></div>';
-  }
-  function finalHtml() {
-    if (TRUST.enabled === true) return '<p class="mg-final">Renews monthly until you cancel. All sales final, no refunds. By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>';
-    return null;
-  }
-
   function salePreviewOn() {
     try {
       var h = location.hostname;
@@ -54,10 +37,9 @@
     var box = document.createElement("div");
     box.className = "mg-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Members only");
     box.innerHTML = '<div class="mg-box"><h2>Members only</h2><p>The simulator is part of the membership: full player projections for every game, every week.</p>' +
-      trustHtml() +
       plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || "25") + " / month") +
       /* season plan removed 2026-12-18 CT (NFL, t512u): Pro Monthly is the only plan. */
-      (finalHtml() || "<p class='mg-final'><b>All sales final — no refunds.</b> By purchasing you agree to the <a href='../terms.html'>Terms</a>.</p>") +
+      '<p class="mg-final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="../terms.html">Terms</a>.</p>' +
       '<form class="mg-form" novalidate><label for="mgemail">Already a member? Get a sign-in link</label><div><input id="mgemail" type="email" autocomplete="email" required placeholder="you@email.com"><button type="submit">Send link</button></div></form>' +
       '<form class="mg-form mg-code" novalidate><label for="mgcode">Signed in on another device? Enter its 8-character code</label><div><input id="mgcode" autocomplete="one-time-code" autocapitalize="characters" required maxlength="12" placeholder="ABCD2345"><button type="submit">Sign in</button></div></form>' +
       '<p class="mg-msg" role="status"></p><p><a href="../">Back to this week\'s games</a></p></div>';

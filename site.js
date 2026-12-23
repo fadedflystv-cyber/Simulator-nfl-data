@@ -163,24 +163,6 @@
       '<div class="plist">' + body + "</div>" +
       '<p class="foot-note">Projections from board ' + esc(S.version) + ". Questionable and Doubtful players are tagged; players ruled out are removed.</p>";
   }
-  // 2026-12-19 CT (NFL, SN-96): trust block shown above the plan button. Off switch: site-config conversionTrust.enabled = false.
-  var CT_CFG = (window.SIM_SITE_CONFIG && window.SIM_SITE_CONFIG.conversionTrust) || {};
-  function trustOn() { return CT_CFG.enabled === true; }
-  function trustBlock(prefix) {
-    if (!trustOn()) return "";
-    var rec = (prefix || "") + (CT_CFG.recordUrl || "record.html");
-    return '<ul class="trust-gets" style="margin:8px 0 10px;padding-left:18px;font-size:14px;line-height:1.5">' +
-      '<li>Every player in every game: passing, rushing, receiving (receptions and yards) and tackles.</li>' +
-      '<li>Median and typical range for every stat, from <b>50,000 simulations per game</b>.</li>' +
-      '<li>New board every Tuesday, rechecked Thursday and Saturday for injury and QB news.</li></ul>' +
-      '<p class="trust-lines" style="font-size:14px;line-height:1.5;margin:6px 0"><b>Cancel anytime.</b> Canceling stops the next renewal, and you keep access through the end of the month you paid for.<br>' +
-      'Launch code <b>' + esc(CT_CFG.promoCode || "KICKOFF10") + '</b>: ' + esc(CT_CFG.promoText || "$10 first month") + ', through ' + esc(CT_CFG.promoEnds || "Dec 27") + '. Enter it at checkout.<br>' +
-      'New here? <a href="' + esc((prefix || "") + "app/") + '">Try one game free</a> in the simulator first. &middot; <a href="' + esc(rec) + '">See our graded record</a> (published boards vs final box scores).</p>';
-  }
-  function finalLine() {
-    if (trustOn()) return '<p class="final small">Renews monthly until you cancel. All sales final, no refunds. By purchasing you agree to the <a href="terms.html">Terms</a>.</p>';
-    return '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>';
-  }
   function paywallBox(title, sub) {
     var mailQ = member.email ? "?prefilled_email=" + encodeURIComponent(member.email) : "";
     var mailAmp = member.email ? "&prefilled_email=" + encodeURIComponent(member.email) : "";
@@ -190,9 +172,8 @@
       : plan(PW.monthlyLink, "Pro Monthly", "$" + (PW.priceMonthly || "25") + " / month");
     /* season plan removed 2026-12-18 CT (NFL, Brandon t512u): Pro Monthly is the only plan. */
     return '<div class="card joinbox" role="region" aria-label="Members only"><h3>' + esc(title || "Members only") + '</h3><p>' + esc(sub || "Full player projections for every game, every week.") + '</p>' +
-      trustBlock("") +
       '<div class="plans">' + monthlyPlan + "</div>" +
-      finalLine() +
+      '<p class="final"><b>All sales final — no refunds.</b> By purchasing you agree to the <a href="terms.html">Terms</a>. Monthly renews until you cancel; canceling keeps access to the end of the paid period.</p>' +
       (member.signedIn ? "" : '<form class="signin" data-form="login" novalidate><label for="lemail">Already a member? Get a sign-in link</label><div class="row"><input id="lemail" type="email" autocomplete="email" required placeholder="you@email.com"><button class="chip" type="submit">Send link</button></div></form>' +
       '<form class="signin" data-form="code" novalidate><label for="lcode">Or enter a code from your other device</label><div class="row"><input id="lcode" inputmode="text" autocomplete="one-time-code" maxlength="9" required placeholder="ABCD2345"><button class="chip" type="submit">Sign in</button></div></form>') +
       '<p class="small" id="pwmsg" role="status">' + esc(payNote) + '</p></div>';
